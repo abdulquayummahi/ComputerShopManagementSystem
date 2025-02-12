@@ -42,7 +42,7 @@ namespace QuantumBitsComputerShopManagementSystem
 
         public DataAccess()
         {
-            this.Sqlcon = new SqlConnection(@""); // Write your connection string inside the quotes from the SQL Server
+            this.Sqlcon = new SqlConnection(@"Here will ne your connection string"); // Write your connection string inside the quotes from the SQL Server
             Sqlcon.Open();
         }
 
