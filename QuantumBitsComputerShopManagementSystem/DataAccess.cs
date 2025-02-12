@@ -42,7 +42,7 @@ namespace QuantumBitsComputerShopManagementSystem
 
         public DataAccess()
         {
-            this.Sqlcon = new SqlConnection(@"Data Source=CLASSIFIED-PC;Initial Catalog=QuantumBitsComputerShopManagementSystem;Integrated Security=True;");
+            this.Sqlcon = new SqlConnection(@"");
             Sqlcon.Open();
         }
 

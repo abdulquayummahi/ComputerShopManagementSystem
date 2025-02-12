@@ -153,6 +153,7 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="DatabaseFile\" />
     <Folder Include="ImageEmployee\" />
     <Folder Include="ImageProduct\" />
   </ItemGroup>
