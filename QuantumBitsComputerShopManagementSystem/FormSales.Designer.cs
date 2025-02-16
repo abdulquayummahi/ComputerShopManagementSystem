@@ -802,6 +802,7 @@
             this.Controls.Add(this.panelProductInfo);
             this.Controls.Add(this.panelLeftDashboard);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.Name = "FormSales";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;

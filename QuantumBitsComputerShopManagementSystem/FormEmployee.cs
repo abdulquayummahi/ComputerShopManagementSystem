@@ -123,6 +123,7 @@ namespace QuantumBitsComputerShopManagementSystem
             this.txtAddress.Clear();
             this.txtPassword.Clear();
             this.txtSearchBox.Clear();
+            this.picbEmployeePhoto.Image = null;
         }
 
         private bool IsValidToSave()

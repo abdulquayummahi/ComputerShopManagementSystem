@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormUpdateProductInfo));
             this.panelComponnet = new System.Windows.Forms.Panel();
             this.cmbCategory = new System.Windows.Forms.ComboBox();
             this.label13 = new System.Windows.Forms.Label();
@@ -88,7 +89,7 @@
             // 
             this.cmbCategory.Cursor = System.Windows.Forms.Cursors.Hand;
             this.cmbCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbCategory.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.cmbCategory.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.cmbCategory.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbCategory.FormattingEnabled = true;
             this.cmbCategory.Items.AddRange(new object[] {
@@ -219,7 +220,7 @@
             this.cmbManufacturer.Cursor = System.Windows.Forms.Cursors.Hand;
             this.cmbManufacturer.DropDownHeight = 600;
             this.cmbManufacturer.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbManufacturer.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.cmbManufacturer.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.cmbManufacturer.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbManufacturer.FormattingEnabled = true;
             this.cmbManufacturer.IntegralHeight = false;
@@ -298,7 +299,7 @@
             // 
             this.cmbSupplier.Cursor = System.Windows.Forms.Cursors.Hand;
             this.cmbSupplier.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbSupplier.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.cmbSupplier.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.cmbSupplier.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbSupplier.FormattingEnabled = true;
             this.cmbSupplier.Location = new System.Drawing.Point(19, 205);
@@ -455,6 +456,7 @@
             this.Controls.Add(this.picbProductPhoto);
             this.Controls.Add(this.panelComponnet);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.Name = "FormUpdateProductInfo";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;

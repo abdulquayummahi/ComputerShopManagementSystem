@@ -89,10 +89,11 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             try
             {
-                Ds = db.ExecuteQuery($"SELECT * FROM ProductInformation WHERE ProductName LIKE '%{this.txtSearchBox.Text}%' OR Manufacturer LIKE '%{this.txtSearchBox.Text}%' OR Supplier LIKE '%{this.txtSearchBox.Text}%' OR Category LIKE '%{this.txtSearchBox.Text}%';");
+                this.Ds = db.ExecuteQuery($"SELECT * FROM ProductInformation WHERE ProductName LIKE '%{this.txtSearchBox.Text}%' OR Manufacturer LIKE '%{this.txtSearchBox.Text}%' OR Supplier LIKE '%{this.txtSearchBox.Text}%' OR Category LIKE '%{this.txtSearchBox.Text}%';SELECT TOP 1 InvoiceNo FROM Sales ORDER BY InvoiceNo DESC;");
                 this.dgvProductDetails.AutoGenerateColumns = false;
                 this.dgvProductDetails.DataSource = Ds.Tables[0];
                 this.dgvProductDetails.ClearSelection();
+                this.lblInvoiceNo.Text = (Convert.ToInt32(this.Ds.Tables[1].Rows[0][0]) + 1).ToString();
             }
             catch (Exception e)
             {
@@ -103,28 +104,37 @@ namespace QuantumBitsComputerShopManagementSystem
 
         private bool IsValidToAdd()
         {
-            if (this.dgvProductDetails.SelectedRows.Count != 1)
+            try
             {
-                MessageBox.Show("Please select a row!", "No Product Selected", MessageBoxButtons.OK,
-                    MessageBoxIcon.Exclamation);
-                return false;
-            }
-
-            if (Convert.ToInt32(this.dgvProductDetails.CurrentRow.Cells[7].Value) - this.nudQuantity.Value < 0)
-            {
-                MessageBox.Show($"You don't have {this.nudQuantity.Value} [{this.dgvProductDetails.CurrentRow.Cells[1].Value.ToString()}] In Stock", "Insufficient Stock", MessageBoxButtons.OK,
-                    MessageBoxIcon.Exclamation);
-                return false;
-            }
-
-            foreach (ListViewItem item in lvCart.Items)
-            {
-                if ((Convert.ToInt32(item.SubItems[0].Text) == Convert.ToInt32(this.dgvProductDetails.CurrentRow.Cells[0].Value)))
+                if (this.dgvProductDetails.SelectedRows.Count != 1)
                 {
-                    MessageBox.Show("Product already in cart!", "Duplicate Product", MessageBoxButtons.OK,
+                    MessageBox.Show("Please select a row!", "No Product Selected", MessageBoxButtons.OK,
                         MessageBoxIcon.Exclamation);
                     return false;
                 }
+
+                if (Convert.ToInt32(this.dgvProductDetails.CurrentRow.Cells[7].Value) - this.nudQuantity.Value < 0)
+                {
+                    MessageBox.Show(
+                        $"You don't have {this.nudQuantity.Value} [{this.dgvProductDetails.CurrentRow.Cells[1].Value.ToString()}] In Stock",
+                        "Insufficient Stock", MessageBoxButtons.OK,
+                        MessageBoxIcon.Exclamation);
+                    return false;
+                }
+
+                foreach (ListViewItem item in lvCart.Items)
+                {
+                    if (item.SubItems[0].Text == this.dgvProductDetails.CurrentRow.Cells[0].Value.ToString())
+                    {
+                        MessageBox.Show("Product already in cart!", "Duplicate Product", MessageBoxButtons.OK,
+                            MessageBoxIcon.Exclamation);
+                        return false;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                MessageBox.Show("Error: " + e.Message, "IsValidToAdd() Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             return true;
         }
@@ -272,13 +282,13 @@ namespace QuantumBitsComputerShopManagementSystem
 
         private void btnRemoveItem_Click(object sender, EventArgs e)
         {
-            if (lvCart.SelectedItems.Count != 1)
+            if (this.lvCart.SelectedItems.Count != 1)
             {
                 MessageBox.Show("Please select an item!", "No Item Selected", MessageBoxButtons.OK,
                     MessageBoxIcon.Exclamation);
                 return;
             }
-            lvCart.Items.Remove(lvCart.SelectedItems[0]);
+            this.lvCart.Items.Remove(this.lvCart.SelectedItems[0]);
             CalculateCosts();
         }
 

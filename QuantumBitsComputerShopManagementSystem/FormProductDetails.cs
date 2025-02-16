@@ -50,7 +50,7 @@ namespace QuantumBitsComputerShopManagementSystem
 
         private void btnSupplier_Click(object sender, EventArgs e)
         {
-            this.FSalesHistory = new FormSalesHistory(this.FLogin, this.FEmployee, this, this.FSupplier);
+            this.FSupplier = new FormSupplier(this.FLogin, this.FEmployee, this, this.FSalesHistory);
             FormEmployee.SwitchForm(this, this.FSalesHistory);
         }
 

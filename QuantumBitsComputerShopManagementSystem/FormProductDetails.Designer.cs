@@ -29,8 +29,8 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FormProductDetails));
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             this.panelLeftDashboard = new System.Windows.Forms.Panel();
             this.btnEmployee = new System.Windows.Forms.Button();
             this.btnProductDetails = new System.Windows.Forms.Button();
@@ -42,7 +42,6 @@
             this.picbAdmin = new System.Windows.Forms.PictureBox();
             this.panelComponnet = new System.Windows.Forms.Panel();
             this.cmbCategory = new System.Windows.Forms.ComboBox();
-            this.label13 = new System.Windows.Forms.Label();
             this.label10 = new System.Windows.Forms.Label();
             this.nudQuantity = new System.Windows.Forms.NumericUpDown();
             this.label9 = new System.Windows.Forms.Label();
@@ -62,6 +61,7 @@
             this.label4 = new System.Windows.Forms.Label();
             this.label5 = new System.Windows.Forms.Label();
             this.label6 = new System.Windows.Forms.Label();
+            this.label13 = new System.Windows.Forms.Label();
             this.btnUploadPhoto = new System.Windows.Forms.Button();
             this.picbProductPhoto = new System.Windows.Forms.PictureBox();
             this.panelDataGridView = new System.Windows.Forms.Panel();
@@ -238,7 +238,6 @@
             // panelComponnet
             // 
             this.panelComponnet.Controls.Add(this.cmbCategory);
-            this.panelComponnet.Controls.Add(this.label13);
             this.panelComponnet.Controls.Add(this.label10);
             this.panelComponnet.Controls.Add(this.nudQuantity);
             this.panelComponnet.Controls.Add(this.label9);
@@ -258,6 +257,7 @@
             this.panelComponnet.Controls.Add(this.label4);
             this.panelComponnet.Controls.Add(this.label5);
             this.panelComponnet.Controls.Add(this.label6);
+            this.panelComponnet.Controls.Add(this.label13);
             this.panelComponnet.Location = new System.Drawing.Point(206, 12);
             this.panelComponnet.Name = "panelComponnet";
             this.panelComponnet.Size = new System.Drawing.Size(734, 299);
@@ -267,7 +267,7 @@
             // 
             this.cmbCategory.Cursor = System.Windows.Forms.Cursors.Hand;
             this.cmbCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbCategory.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.cmbCategory.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.cmbCategory.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbCategory.FormattingEnabled = true;
             this.cmbCategory.Items.AddRange(new object[] {
@@ -331,16 +331,6 @@
             this.cmbCategory.Sorted = true;
             this.cmbCategory.TabIndex = 4;
             // 
-            // label13
-            // 
-            this.label13.AutoSize = true;
-            this.label13.Font = new System.Drawing.Font("Helvetica", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label13.Location = new System.Drawing.Point(15, 235);
-            this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(89, 22);
-            this.label13.TabIndex = 31;
-            this.label13.Text = "Category";
-            // 
             // label10
             // 
             this.label10.AutoSize = true;
@@ -400,7 +390,7 @@
             this.cmbManufacturer.Cursor = System.Windows.Forms.Cursors.Hand;
             this.cmbManufacturer.DropDownHeight = 600;
             this.cmbManufacturer.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbManufacturer.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.cmbManufacturer.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.cmbManufacturer.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbManufacturer.FormattingEnabled = true;
             this.cmbManufacturer.IntegralHeight = false;
@@ -479,7 +469,7 @@
             // 
             this.cmbSupplier.Cursor = System.Windows.Forms.Cursors.Hand;
             this.cmbSupplier.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbSupplier.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.cmbSupplier.FlatStyle = System.Windows.Forms.FlatStyle.System;
             this.cmbSupplier.Font = new System.Drawing.Font("Microsoft Sans Serif", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.cmbSupplier.FormattingEnabled = true;
             this.cmbSupplier.Location = new System.Drawing.Point(19, 205);
@@ -618,6 +608,16 @@
             this.label6.TabIndex = 11;
             this.label6.Text = "Buying Price";
             // 
+            // label13
+            // 
+            this.label13.AutoSize = true;
+            this.label13.Font = new System.Drawing.Font("Helvetica", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label13.Location = new System.Drawing.Point(15, 235);
+            this.label13.Name = "label13";
+            this.label13.Size = new System.Drawing.Size(89, 22);
+            this.label13.TabIndex = 31;
+            this.label13.Text = "Category";
+            // 
             // btnUploadPhoto
             // 
             this.btnUploadPhoto.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(12)))), ((int)(((byte)(20)))), ((int)(((byte)(66)))));
@@ -660,14 +660,14 @@
             this.dgvProductDetails.AllowUserToResizeColumns = false;
             this.dgvProductDetails.AllowUserToResizeRows = false;
             this.dgvProductDetails.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
-            dataGridViewCellStyle3.BackColor = System.Drawing.SystemColors.Control;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Arial", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.SystemColors.WindowText;
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvProductDetails.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle1.BackColor = System.Drawing.SystemColors.Control;
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Arial", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.WindowText;
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvProductDetails.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
             this.dgvProductDetails.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvProductDetails.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.ProductID,
@@ -687,9 +687,9 @@
             this.dgvProductDetails.Name = "dgvProductDetails";
             this.dgvProductDetails.ReadOnly = true;
             this.dgvProductDetails.RowHeadersVisible = false;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F);
-            this.dgvProductDetails.RowsDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F);
+            this.dgvProductDetails.RowsDefaultCellStyle = dataGridViewCellStyle2;
             this.dgvProductDetails.RowTemplate.Height = 30;
             this.dgvProductDetails.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
             this.dgvProductDetails.Size = new System.Drawing.Size(1000, 451);
@@ -883,6 +883,7 @@
             this.Controls.Add(this.panelComponnet);
             this.Controls.Add(this.panelLeftDashboard);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.Name = "FormProductDetails";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
