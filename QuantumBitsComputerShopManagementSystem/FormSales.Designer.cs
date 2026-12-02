@@ -46,7 +46,7 @@
             this.btnLoadProducts = new System.Windows.Forms.Button();
             this.dgvProductDetails = new System.Windows.Forms.DataGridView();
             this.ProductID = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.ProductName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colProductName = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Manufacturer = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Supplier = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Category = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -139,6 +139,7 @@
             this.btnChangePass.Size = new System.Drawing.Size(200, 50);
             this.btnChangePass.TabIndex = 9;
             this.btnChangePass.Text = "Change Password";
+            this.btnChangePass.Click += new System.EventHandler(this.btnChangePass_Click);
             this.btnChangePass.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnChangePass.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnChangePass.UseVisualStyleBackColor = false;
@@ -180,12 +181,12 @@
             // 
             // lblEmpFullName
             // 
-            this.lblEmpFullName.AutoSize = true;
-            this.lblEmpFullName.Font = new System.Drawing.Font("Arial", 14.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblEmpFullName.AutoEllipsis = true;
+            this.lblEmpFullName.Font = new System.Drawing.Font("Arial", 11.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblEmpFullName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(12)))), ((int)(((byte)(20)))), ((int)(((byte)(66)))));
             this.lblEmpFullName.Location = new System.Drawing.Point(68, 12);
             this.lblEmpFullName.Name = "lblEmpFullName";
-            this.lblEmpFullName.Size = new System.Drawing.Size(102, 22);
+            this.lblEmpFullName.Size = new System.Drawing.Size(130, 22);
             this.lblEmpFullName.TabIndex = 1;
             this.lblEmpFullName.Text = "Employee";
             // 
@@ -298,7 +299,7 @@
             this.dgvProductDetails.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvProductDetails.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.ProductID,
-            this.ProductName,
+            this.colProductName,
             this.Manufacturer,
             this.Supplier,
             this.Category,
@@ -333,12 +334,12 @@
             // 
             // ProductName
             // 
-            this.ProductName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            this.ProductName.DataPropertyName = "ProductName";
-            this.ProductName.FillWeight = 200F;
-            this.ProductName.HeaderText = "Product Name";
-            this.ProductName.Name = "ProductName";
-            this.ProductName.ReadOnly = true;
+            this.colProductName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colProductName.DataPropertyName = "ProductName";
+            this.colProductName.FillWeight = 200F;
+            this.colProductName.HeaderText = "Product Name";
+            this.colProductName.Name = "colProductName";
+            this.colProductName.ReadOnly = true;
             // 
             // Manufacturer
             // 
@@ -546,7 +547,7 @@
             this.label8.Name = "label8";
             this.label8.Size = new System.Drawing.Size(101, 24);
             this.label8.TabIndex = 46;
-            this.label8.Text = "Revene:  $";
+            this.label8.Text = "Revenue:  $";
             this.label8.Visible = false;
             // 
             // btnConfirm
@@ -701,7 +702,8 @@
             this.lvCart.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lvCart.FullRowSelect = true;
             this.lvCart.GridLines = true;
-            this.lvCart.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.None;
+            this.lvCart.ColumnWidthChanging += new System.Windows.Forms.ColumnWidthChangingEventHandler(this.lvCart_ColumnWidthChanging);
+            this.lvCart.HeaderStyle = System.Windows.Forms.ColumnHeaderStyle.Nonclickable;
             this.lvCart.HideSelection = false;
             this.lvCart.Location = new System.Drawing.Point(0, 0);
             this.lvCart.MultiSelect = false;
@@ -714,12 +716,12 @@
             // pId
             // 
             this.pId.Text = "ID";
-            this.pId.Width = 30;
+            this.pId.Width = 55;
             // 
             // pName
             // 
             this.pName.Text = "Product Name";
-            this.pName.Width = 233;
+            this.pName.Width = 208;
             // 
             // manufacture
             // 
@@ -846,7 +848,7 @@
         private System.Windows.Forms.DataGridView dgvProductDetails;
         private System.Windows.Forms.Button btnLoadProducts;
         private System.Windows.Forms.DataGridViewTextBoxColumn ProductID;
-        private System.Windows.Forms.DataGridViewTextBoxColumn ProductName;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colProductName;
         private System.Windows.Forms.DataGridViewTextBoxColumn Manufacturer;
         private System.Windows.Forms.DataGridViewTextBoxColumn Supplier;
         private System.Windows.Forms.DataGridViewTextBoxColumn Category;

@@ -9,7 +9,6 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.ListView;
 
 namespace QuantumBitsComputerShopManagementSystem
 {
@@ -19,11 +18,10 @@ namespace QuantumBitsComputerShopManagementSystem
         private string EmployeeId { get; set; }
         private string FullName { get; set; }
         private string Email { get; set; }
-        private Int64 EmployeePhone { get; set; }
+        private string EmployeePhone { get; set; }
         private string Gender { get; set; }
         private string JoinDate { get; set; }
         private string Address { get; set; }
-        private string Password { get; set; }
         private string ImageName { get; set; }
 
         public FormUpdateEmployeeInfo()
@@ -31,7 +29,7 @@ namespace QuantumBitsComputerShopManagementSystem
             InitializeComponent();
         }
 
-        public FormUpdateEmployeeInfo(FormEmployee formEmployee, String employeeId, string fullName, string email, Int64 employeePhone, string gender, string joinDate, string address,  string password, string imgName)
+        public FormUpdateEmployeeInfo(FormEmployee formEmployee, String employeeId, string fullName, string email, string employeePhone, string gender, string joinDate, string address, string imgName)
         {
             InitializeComponent();
             this.FEmployee = formEmployee;
@@ -42,7 +40,6 @@ namespace QuantumBitsComputerShopManagementSystem
             this.Gender = gender;
             this.JoinDate = joinDate;
             this.Address = address;
-            this.Password = password;
             this.ImageName = imgName;
 
             ResetAllFields();
@@ -53,16 +50,16 @@ namespace QuantumBitsComputerShopManagementSystem
             this.txtEmployeeId.Text = this.EmployeeId;
             this.txtFullName.Text = this.FullName;
             this.txtEmail.Text = this.Email;
-            this.txtPhone.Text = this.EmployeePhone.ToString();
+            this.txtPhone.Text = this.EmployeePhone;
             this.cmbGender.Text = this.Gender;
             this.dtpJoinDate.Text = this.JoinDate;
             this.txtAddress.Text = this.Address;
-            this.txtPassword.Text = this.Password;
+            this.txtPassword.Clear(); // Left empty = keep the old password
         }
 
         private bool IsValidToUpdate()
         {
-            if (string.IsNullOrEmpty(this.txtFullName.Text) || string.IsNullOrEmpty(this.txtEmail.Text) || string.IsNullOrEmpty(this.txtPhone.Text) || string.IsNullOrEmpty(this.cmbGender.Text) || string.IsNullOrEmpty(this.txtAddress.Text) || string.IsNullOrEmpty(this.txtPassword.Text))
+            if (string.IsNullOrEmpty(this.txtFullName.Text) || string.IsNullOrEmpty(this.txtEmail.Text) || string.IsNullOrEmpty(this.txtPhone.Text) || string.IsNullOrEmpty(this.cmbGender.Text) || string.IsNullOrEmpty(this.txtAddress.Text))
             {
                 MessageBox.Show("Please fill all fields!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
@@ -105,14 +102,23 @@ namespace QuantumBitsComputerShopManagementSystem
             {
                 if (!IsValidToUpdate())
                 {
-                    MessageBox.Show("Please fill all fields!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 DataAccess db = new DataAccess();
 
-                int result1 = db.ExecuteDMLQuery($"UPDATE EmployeeDetails SET FullName = '{this.txtFullName.Text}', Email = '{this.txtEmail.Text}', Phone = {Convert.ToInt64(this.txtPhone.Text)}, Gender = '{this.cmbGender.Text}', JoinDate = '{this.dtpJoinDate.Text}', Address='{this.txtAddress.Text}', Password = '{this.txtPassword.Text}' WHERE EmployeeID = '{this.txtEmployeeId.Text}';");
-                int result2 = db.ExecuteDMLQuery($"UPDATE UserInformation SET FullName = '{this.txtFullName.Text}', Password = '{this.txtPassword.Text}' WHERE UserID = '{this.txtEmployeeId.Text}';");
+                int result1 = 0;
+                int result2 = 0;
+                db.RunInTransaction(() =>
+                {
+                    result1 = db.ExecuteDMLQuery("UPDATE EmployeeDetails SET FullName = @name, Email = @email, Phone = @phone, Gender = @gender, JoinDate = @joinDate, Address = @address WHERE EmployeeID = @id;",
+                        ("@name", this.txtFullName.Text.Trim()), ("@email", this.txtEmail.Text.Trim()), ("@phone", this.txtPhone.Text), ("@gender", this.cmbGender.Text), ("@joinDate", this.dtpJoinDate.Value.Date), ("@address", this.txtAddress.Text.Trim()), ("@id", this.txtEmployeeId.Text));
+                    result2 = db.ExecuteDMLQuery("UPDATE UserInformation SET FullName = @name WHERE UserID = @id;", ("@name", this.txtFullName.Text.Trim()), ("@id", this.txtEmployeeId.Text));
+                    if (this.txtPassword.Text.Length > 0)
+                    {
+                        db.ExecuteDMLQuery("UPDATE UserInformation SET Password = @password WHERE UserID = @id;", ("@password", PasswordHasher.Hash(this.txtPassword.Text)), ("@id", this.txtEmployeeId.Text));
+                    }
+                });
                 if (result1+result2 == 2)
                 {
                     MessageBox.Show("Employee Information Updated Successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -132,8 +138,7 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             try
             {
-                string imagePath = Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName, "ImageEmployee", this.ImageName);
-                this.picbEmployeePhoto.Image = Image.FromFile(imagePath);
+                this.picbEmployeePhoto.Image = ImageStore.Load("ImageEmployee", this.ImageName);
             }
             catch (Exception)
             {

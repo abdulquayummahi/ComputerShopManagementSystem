@@ -51,7 +51,12 @@ namespace QuantumBitsComputerShopManagementSystem
         private void btnSupplier_Click(object sender, EventArgs e)
         {
             this.FSupplier = new FormSupplier(this.FLogin, this.FEmployee, this, this.FSalesHistory);
-            FormEmployee.SwitchForm(this, this.FSalesHistory);
+            FormEmployee.SwitchForm(this, this.FSupplier);
+        }
+
+        private void btnChangePass_Click(object sender, EventArgs e)
+        {
+            FormEmployee.ShowChangePassword(this);
         }
 
         private void btnLogout_Click(object sender, EventArgs e)
@@ -94,7 +99,7 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             try
             {
-                Ds = db.ExecuteQuery($"SELECT * FROM ProductInformation WHERE ProductID LIKE '%{this.txtSearchBox.Text}%' OR ProductName LIKE '%{this.txtSearchBox.Text}%' OR Manufacturer LIKE '%{this.txtSearchBox.Text}%' OR Supplier LIKE '%{this.txtSearchBox.Text}%' OR Category LIKE '%{this.txtSearchBox.Text}%';");
+                Ds = db.ExecuteQuery("SELECT * FROM ProductInformation WHERE ProductID LIKE @q OR ProductName LIKE @q OR Manufacturer LIKE @q OR Supplier LIKE @q OR Category LIKE @q;", ("@q", FormEmployee.LikePattern(this.txtSearchBox.Text)));
                 this.dgvProductDetails.AutoGenerateColumns = false;
                 this.dgvProductDetails.DataSource = Ds.Tables[0];
             }
@@ -115,6 +120,20 @@ namespace QuantumBitsComputerShopManagementSystem
             return true;
         }
 
+        public static bool TryReadNumbers(string buyingText, string retailText, string vatText, out int buying, out int retail, out int vat)
+        {
+            retail = 0;
+            vat = 0;
+            const int maxPrice = 100000000;
+            if (int.TryParse(buyingText, out buying) && int.TryParse(retailText, out retail) && int.TryParse(vatText, out vat)
+                && buying >= 0 && buying <= maxPrice && retail >= 0 && retail <= maxPrice && vat >= 0 && vat <= 100)
+            {
+                return true;
+            }
+            MessageBox.Show("Prices must be whole numbers up to 100,000,000 and VAT must be 0 to 100.", "Invalid Number", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+
         private void ClearAllFields()
         {
             this.txtProductId.Clear();
@@ -128,6 +147,7 @@ namespace QuantumBitsComputerShopManagementSystem
             this.nudQuantity.Value = 0;
             this.txtSearchBox.Clear();
             this.picbProductPhoto.Image = null;
+            this.ImgLocation = null;
         }
 
         private void btnShowDetails_Click(object sender, EventArgs e)
@@ -150,7 +170,9 @@ namespace QuantumBitsComputerShopManagementSystem
             if (string.IsNullOrEmpty(this.txtSearchBox.Text))
             {
                 MessageBox.Show("Please enter a search term", "No Search Data", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
             }
+            SearchProduct();
         }
 
         private void btnClear_Click(object sender, EventArgs e)
@@ -170,7 +192,7 @@ namespace QuantumBitsComputerShopManagementSystem
 
         private void txtVatPercent_KeyPress(object sender, KeyPressEventArgs e)
         {
-            FormEmployee.NumericValueOnly(e, this.txtRetailPrice.Text);
+            FormEmployee.NumericValueOnly(e, this.txtVatPercent.Text);
         }
 
         private void btnSave_Click(object sender, EventArgs e)
@@ -184,7 +206,13 @@ namespace QuantumBitsComputerShopManagementSystem
                     return;
                 }
 
-                Result = db.ExecuteDMLQuery($"INSERT INTO ProductInformation VALUES('{this.txtProductId.Text}', '{this.txtProductName.Text}', '{this.cmbManufacturer.Text}', '{this.cmbSupplier.Text}', '{this.cmbCategory.Text}', {this.txtBuyingPrice.Text}, {this.txtRetailPrice.Text}, {this.nudQuantity.Value}, {this.txtVatPercent.Text}, 'Default.png');");
+                if (!TryReadNumbers(this.txtBuyingPrice.Text, this.txtRetailPrice.Text, this.txtVatPercent.Text, out int buyingPrice, out int retailPrice, out int vat))
+                {
+                    return;
+                }
+
+                Result = db.ExecuteDMLQuery("INSERT INTO ProductInformation(ProductID, ProductName, Manufacturer, Supplier, Category, BuyingPrice, RetailPrice, Quantity, Vat, ImageLocation) VALUES(@id, @name, @manufacturer, @supplier, @category, @buying, @retail, @quantity, @vat, 'Default.png');",
+                    ("@id", this.txtProductId.Text.Trim()), ("@name", this.txtProductName.Text.Trim()), ("@manufacturer", this.cmbManufacturer.Text), ("@supplier", this.cmbSupplier.Text), ("@category", this.cmbCategory.Text), ("@buying", buyingPrice), ("@retail", retailPrice), ("@quantity", (int)this.nudQuantity.Value), ("@vat", vat));
                 if (Result == 1)
                 {
                     MessageBox.Show("Product Details Saved Successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -192,20 +220,11 @@ namespace QuantumBitsComputerShopManagementSystem
                     // Save Image
                     if (!string.IsNullOrEmpty(this.ImgLocation))
                     {
-                        string destinationFolder = Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName, "ImageProduct");
-
-                        //if (!Directory.Exists(destinationFolder))
-                        //{
-                        //    Directory.CreateDirectory(destinationFolder);
-                        //}
-
-                        string fileName = $"{this.txtProductId.Text}{Path.GetExtension(this.ImgLocation)}";
-                        string destinationPath = Path.Combine(destinationFolder, fileName);
-
                         try
                         {
-                            File.Copy(this.ImgLocation, destinationPath, true);
-                            db.ExecuteDMLQuery($"UPDATE ProductInformation SET ImageLocation = '{fileName}' WHERE ProductID = '{this.txtProductId.Text}';");
+                            string id = this.txtProductId.Text.Trim();
+                            string fileName = ImageStore.Save("ImageProduct", id, this.ImgLocation);
+                            db.ExecuteDMLQuery("UPDATE ProductInformation SET ImageLocation = @image WHERE ProductID = @id;", ("@image", fileName), ("@id", id));
                             this.ImgLocation = null;
                         }
                         catch (Exception ex)
@@ -226,7 +245,7 @@ namespace QuantumBitsComputerShopManagementSystem
             catch (Exception exception)
             {
                 Console.WriteLine(exception);
-                MessageBox.Show("Check your Product ID!", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Could not save the product: {exception.Message}", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -245,7 +264,7 @@ namespace QuantumBitsComputerShopManagementSystem
 
                 if (dialogResult == DialogResult.Yes)
                 {
-                    Result = db.ExecuteDMLQuery($"DELETE FROM ProductInformation WHERE ProductID = '{this.dgvProductDetails.SelectedRows[0].Cells[0].Value}';");
+                    Result = db.ExecuteDMLQuery("DELETE FROM ProductInformation WHERE ProductID = @id;", ("@id", this.dgvProductDetails.SelectedRows[0].Cells[0].Value));
                     if (Result == 1)
                     {
                         MessageBox.Show($"{this.dgvProductDetails.SelectedRows[0].Cells[1].Value.ToString()} Deleted Successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -259,8 +278,7 @@ namespace QuantumBitsComputerShopManagementSystem
             }
             catch (Exception exception)
             {
-                Console.WriteLine(exception);
-                throw;
+                MessageBox.Show($"ERROR: {exception.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

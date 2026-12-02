@@ -53,6 +53,11 @@ namespace QuantumBitsComputerShopManagementSystem
             FormEmployee.SwitchForm(this, this.FSalesHistory);
         }
 
+        private void btnChangePass_Click(object sender, EventArgs e)
+        {
+            FormEmployee.ShowChangePassword(this);
+        }
+
         private void btnLogout_Click(object sender, EventArgs e)
         {
             FormEmployee.LogOutWarning(this, this.FLogin);
@@ -87,7 +92,7 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             try
             {
-                Ds = db.ExecuteQuery($"SELECT * FROM SupplierInformation WHERE CompanyName LIKE '%{this.txtSearchBox.Text}%' OR Phone LIKE '%{this.txtSearchBox.Text}%';");
+                Ds = db.ExecuteQuery("SELECT * FROM SupplierInformation WHERE SupplierID LIKE @q OR CompanyName LIKE @q OR Phone LIKE @q;", ("@q", FormEmployee.LikePattern(this.txtSearchBox.Text)));
                 dgvSupplierInfo.AutoGenerateColumns = false;
                 dgvSupplierInfo.DataSource = Ds.Tables[0];
             }
@@ -162,7 +167,8 @@ namespace QuantumBitsComputerShopManagementSystem
 
             try
             {
-                validity = db.ExecuteDMLQuery($"INSERT INTO SupplierInformation VALUES('{this.txtSupplierId.Text}', '{this.txtCompanyName.Text}', '{this.txtEmail.Text}', {Convert.ToInt64(this.txtPhone.Text)}, '{this.txtAddress.Text}');");
+                validity = db.ExecuteDMLQuery("INSERT INTO SupplierInformation(SupplierID, CompanyName, Email, Phone, Address) VALUES(@id, @name, @email, @phone, @address);",
+                    ("@id", this.txtSupplierId.Text.Trim()), ("@name", this.txtCompanyName.Text.Trim()), ("@email", this.txtEmail.Text.Trim()), ("@phone", this.txtPhone.Text), ("@address", this.txtAddress.Text.Trim()));
                 if (validity == 1)
                 {
                     MessageBox.Show("Supplier Information saved successfully!", "Successfull", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -177,7 +183,7 @@ namespace QuantumBitsComputerShopManagementSystem
             catch (Exception exception)
             {
                 Console.WriteLine(exception);
-                MessageBox.Show("Please input valid information!", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Could not save the supplier: {exception.Message}", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -188,7 +194,7 @@ namespace QuantumBitsComputerShopManagementSystem
                 string supplierId = this.dgvSupplierInfo.SelectedRows[0].Cells[0].Value.ToString();
                 string companyName = this.dgvSupplierInfo.SelectedRows[0].Cells[1].Value.ToString();
                 string email = this.dgvSupplierInfo.SelectedRows[0].Cells[2].Value.ToString();
-                long phone = Convert.ToInt64(this.dgvSupplierInfo.SelectedRows[0].Cells[3].Value);
+                string phone = this.dgvSupplierInfo.SelectedRows[0].Cells[3].Value.ToString();
                 string address = this.dgvSupplierInfo.SelectedRows[0].Cells[4].Value.ToString();
 
                 FUpdateSupplierInfo = new FormUpdateSupplierInfo(this, supplierId, companyName, email, phone, address); 
@@ -218,7 +224,7 @@ namespace QuantumBitsComputerShopManagementSystem
 
             try
             {
-                validity = db.ExecuteDMLQuery($"DELETE FROM SupplierInformation WHERE SupplierID = '{this.dgvSupplierInfo.CurrentRow.Cells[0].Value.ToString()}';");
+                validity = db.ExecuteDMLQuery("DELETE FROM SupplierInformation WHERE SupplierID = @id;", ("@id", this.dgvSupplierInfo.CurrentRow.Cells[0].Value));
                 if (validity == 1)
                 {
                     MessageBox.Show("Supplier Information deleted successfully!", "Successfull", MessageBoxButtons.OK, MessageBoxIcon.Information);

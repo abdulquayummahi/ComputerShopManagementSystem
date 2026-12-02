@@ -14,9 +14,9 @@ namespace QuantumBitsComputerShopManagementSystem
     {
         private FormSupplier FSupplier { get; set; }
         private string SupplierId { get; set; }
-        private string CompanyName { get; set; }
+        private string SupplierName { get; set; }
         private string Email { get; set; }
-        private Int64 Phone { get; set; }
+        private string Phone { get; set; }
         private string Address { get; set; }
         private DataAccess db = new DataAccess();
         private int validity;
@@ -26,12 +26,12 @@ namespace QuantumBitsComputerShopManagementSystem
             InitializeComponent();
         }
 
-        public FormUpdateSupplierInfo(FormSupplier fSupplier, string supplierId, string companyName, string email, Int64 phone, string address)
+        public FormUpdateSupplierInfo(FormSupplier fSupplier, string supplierId, string companyName, string email, string phone, string address)
         {
             InitializeComponent();
             this.FSupplier = fSupplier;
             this.SupplierId = supplierId;
-            this.CompanyName = companyName;
+            this.SupplierName = companyName;
             this.Email = email;
             this.Phone = phone;
             this.Address = address;
@@ -40,9 +40,9 @@ namespace QuantumBitsComputerShopManagementSystem
         private void SetAllFields()
         {
             this.txtSupplierId.Text = this.SupplierId.ToString();
-            this.txtCompanyName.Text = this.CompanyName;
+            this.txtCompanyName.Text = this.SupplierName;
             this.txtEmail.Text = this.Email;
-            this.txtPhone.Text = this.Phone.ToString();
+            this.txtPhone.Text = this.Phone;
             this.txtAddress.Text = this.Address;
         }
 
@@ -83,8 +83,8 @@ namespace QuantumBitsComputerShopManagementSystem
                     return;
                 }
 
-                this.validity = db.ExecuteDMLQuery(
-                    $"UPDATE SupplierInformation SET CompanyName = '{this.txtCompanyName.Text}', Email = '{this.txtEmail.Text}', Phone = {Convert.ToInt64(this.txtPhone.Text)}, Address = '{this.txtAddress.Text}' WHERE SupplierID = '{this.txtSupplierId.Text}';");
+                this.validity = db.ExecuteDMLQuery("UPDATE SupplierInformation SET CompanyName = @name, Email = @email, Phone = @phone, Address = @address WHERE SupplierID = @id;",
+                    ("@name", this.txtCompanyName.Text.Trim()), ("@email", this.txtEmail.Text.Trim()), ("@phone", this.txtPhone.Text), ("@address", this.txtAddress.Text.Trim()), ("@id", this.txtSupplierId.Text));
                 if (this.validity == 1)
                 {
                     MessageBox.Show("Supplier Information updated successfully!", "Successfull", MessageBoxButtons.OK,
@@ -98,7 +98,7 @@ namespace QuantumBitsComputerShopManagementSystem
             }
             catch (Exception exception)
             {
-                Console.WriteLine(exception);
+                MessageBox.Show($"Could not update the supplier: {exception.Message}", "ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

@@ -51,7 +51,7 @@
             this.dgvSalesHistory = new System.Windows.Forms.DataGridView();
             this.InvoiceNo = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.ProductID = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.ProductName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colProductName = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Manufacturer = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Suppliera = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.Category = new System.Windows.Forms.DataGridViewTextBoxColumn();
@@ -170,6 +170,7 @@
             this.btnChangePass.Size = new System.Drawing.Size(200, 50);
             this.btnChangePass.TabIndex = 9;
             this.btnChangePass.Text = "Change Password";
+            this.btnChangePass.Click += new System.EventHandler(this.btnChangePass_Click);
             this.btnChangePass.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnChangePass.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
             this.btnChangePass.UseVisualStyleBackColor = false;
@@ -352,7 +353,7 @@
             this.dgvSalesHistory.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.InvoiceNo,
             this.ProductID,
-            this.ProductName,
+            this.colProductName,
             this.Manufacturer,
             this.Suppliera,
             this.Category,
@@ -368,6 +369,8 @@
             this.dgvSalesHistory.Dock = System.Windows.Forms.DockStyle.Bottom;
             this.dgvSalesHistory.Location = new System.Drawing.Point(0, 63);
             this.dgvSalesHistory.Name = "dgvSalesHistory";
+            this.dgvSalesHistory.AllowUserToAddRows = false;
+            this.dgvSalesHistory.ReadOnly = true;
             this.dgvSalesHistory.RowHeadersVisible = false;
             dataGridViewCellStyle2.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F);
             this.dgvSalesHistory.RowsDefaultCellStyle = dataGridViewCellStyle2;
@@ -396,12 +399,12 @@
             // 
             // ProductName
             // 
-            this.ProductName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            this.ProductName.DataPropertyName = "ProductName";
-            this.ProductName.FillWeight = 200F;
-            this.ProductName.HeaderText = "ProductName";
-            this.ProductName.Name = "ProductName";
-            this.ProductName.ReadOnly = true;
+            this.colProductName.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colProductName.DataPropertyName = "ProductName";
+            this.colProductName.FillWeight = 200F;
+            this.colProductName.HeaderText = "ProductName";
+            this.colProductName.Name = "colProductName";
+            this.colProductName.ReadOnly = true;
             // 
             // Manufacturer
             // 
@@ -414,7 +417,7 @@
             // Suppliera
             // 
             this.Suppliera.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            this.Suppliera.DataPropertyName = "Manufacturer";
+            this.Suppliera.DataPropertyName = "Supplier";
             this.Suppliera.HeaderText = "Supplier";
             this.Suppliera.Name = "Suppliera";
             this.Suppliera.ReadOnly = true;
@@ -732,7 +735,7 @@
         private System.Windows.Forms.Label label13;
         private System.Windows.Forms.DataGridViewTextBoxColumn InvoiceNo;
         private System.Windows.Forms.DataGridViewTextBoxColumn ProductID;
-        private System.Windows.Forms.DataGridViewTextBoxColumn ProductName;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colProductName;
         private System.Windows.Forms.DataGridViewTextBoxColumn Manufacturer;
         private System.Windows.Forms.DataGridViewTextBoxColumn Suppliera;
         private System.Windows.Forms.DataGridViewTextBoxColumn Category;

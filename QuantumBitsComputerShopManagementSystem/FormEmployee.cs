@@ -57,11 +57,28 @@ namespace QuantumBitsComputerShopManagementSystem
             ofd.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.gif;*.bmp";
             if (ofd.ShowDialog() == DialogResult.OK)
             {
-                pb.Image = Image.FromFile(ofd.FileName);
+                pb.Image = ImageStore.LoadFile(ofd.FileName);
                 return ofd.FileName;
             }
 
             return "";
+        }
+
+        // The ID of the user who is signed in (used by "Change Password").
+        public static string CurrentUserId { get; set; }
+
+        public static void ShowChangePassword(Form owner)
+        {
+            using (FormChangePassword form = new FormChangePassword(CurrentUserId))
+            {
+                form.ShowDialog(owner);
+            }
+        }
+
+        // Treats % _ and [ as normal characters in a LIKE search.
+        public static string LikePattern(string text)
+        {
+            return "%" + text.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%";
         }
 
         public static void SwitchForm(Form currentForm, Form nextForm)
@@ -88,6 +105,11 @@ namespace QuantumBitsComputerShopManagementSystem
             FormEmployee.SwitchForm(this, this.FSupplier);
         }
 
+        private void btnChangePass_Click(object sender, EventArgs e)
+        {
+            FormEmployee.ShowChangePassword(this);
+        }
+
         private void btnLogout_Click(object sender, EventArgs e)
         {
             FormEmployee.LogOutWarning(this, this.FLogin);
@@ -108,7 +130,7 @@ namespace QuantumBitsComputerShopManagementSystem
 
         private void SearchEmployee()
         {
-            DataSet dS = db.ExecuteQuery($"SELECT * FROM EmployeeDetails WHERE EmployeeID LIKE '%{this.txtSearchBox.Text}%' OR FullName LIKE '%{this.txtSearchBox.Text}%' OR Phone LIKE '%{this.txtSearchBox.Text}%';");
+            DataSet dS = db.ExecuteQuery("SELECT * FROM EmployeeDetails WHERE EmployeeID LIKE @q OR FullName LIKE @q OR Phone LIKE @q;", ("@q", LikePattern(this.txtSearchBox.Text)));
             this.dgvEmployeeDetails.AutoGenerateColumns = false;
             this.dgvEmployeeDetails.DataSource = dS.Tables[0];
         }
@@ -124,6 +146,7 @@ namespace QuantumBitsComputerShopManagementSystem
             this.txtPassword.Clear();
             this.txtSearchBox.Clear();
             this.picbEmployeePhoto.Image = null;
+            this.ImgLocation = null;
         }
 
         private bool IsValidToSave()
@@ -208,8 +231,15 @@ namespace QuantumBitsComputerShopManagementSystem
                 }
 
                 DataAccess db = new DataAccess();
-                int result1 = db.ExecuteDMLQuery($"INSERT INTO EmployeeDetails VALUES('{this.txtEmployeeId.Text}', '{this.txtFullName.Text}', '{this.txtEmail.Text}', {Convert.ToInt64(this.txtPhone.Text)}, '{this.cmbGender.Text}', '{this.dtpJoinDate.Text}', '{this.txtAddress.Text}', '{this.txtPassword.Text}', 'Default.png');");
-                int result2 = db.ExecuteDMLQuery($"INSERT INTO UserInformation VALUES('{this.txtEmployeeId.Text}', '{this.txtFullName.Text}', 'employee', '{this.txtPassword.Text}', 'Default.png');");
+                int result1 = 0;
+                int result2 = 0;
+                db.RunInTransaction(() =>
+                {
+                    result1 = db.ExecuteDMLQuery("INSERT INTO EmployeeDetails(EmployeeID, FullName, Email, Phone, Gender, JoinDate, Address, ImageLocation) VALUES(@id, @name, @email, @phone, @gender, @joinDate, @address, 'Default.png');",
+                        ("@id", this.txtEmployeeId.Text.Trim()), ("@name", this.txtFullName.Text.Trim()), ("@email", this.txtEmail.Text.Trim()), ("@phone", this.txtPhone.Text), ("@gender", this.cmbGender.Text), ("@joinDate", this.dtpJoinDate.Value.Date), ("@address", this.txtAddress.Text.Trim()));
+                    result2 = db.ExecuteDMLQuery("INSERT INTO UserInformation(UserID, FullName, Role, Password, ImageLocation) VALUES(@id, @name, 'employee', @password, 'Default.png');",
+                        ("@id", this.txtEmployeeId.Text.Trim()), ("@name", this.txtFullName.Text.Trim()), ("@password", PasswordHasher.Hash(this.txtPassword.Text)));
+                });
                 if (result1+result2 == 2)
                 {
                     MessageBox.Show("Employee Details Saved Successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -217,21 +247,11 @@ namespace QuantumBitsComputerShopManagementSystem
                     // Save Image
                     if (!string.IsNullOrEmpty(this.ImgLocation))
                     {
-                        string destinationFolder = Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName, "ImageEmployee");
-
-                        //if (!Directory.Exists(destinationFolder))
-                        //{
-                        //    Directory.CreateDirectory(destinationFolder);
-                        //}
-
-                        string fileName = $"{this.txtEmployeeId.Text}{Path.GetExtension(this.ImgLocation)}";
-                        string destinationPath = Path.Combine(destinationFolder, fileName);
-
                         try
                         {
-                            File.Copy(this.ImgLocation, destinationPath, true);
-                            db.ExecuteDMLQuery($"UPDATE EmployeeDetails SET ImageLocation = '{fileName}' WHERE EmployeeID = '{this.txtEmployeeId.Text}';");
-                            db.ExecuteDMLQuery($"UPDATE UserInformation SET ImageLocation = '{fileName}' WHERE UserID = '{this.txtEmployeeId.Text}';");
+                            string id = this.txtEmployeeId.Text.Trim();
+                            string fileName = ImageStore.Save("ImageEmployee", id, this.ImgLocation);
+                            db.ExecuteDMLQuery("UPDATE EmployeeDetails SET ImageLocation = @image WHERE EmployeeID = @id; UPDATE UserInformation SET ImageLocation = @image WHERE UserID = @id;", ("@image", fileName), ("@id", id));
                             this.ImgLocation = null;
                         }
                         catch (Exception ex)
@@ -269,15 +289,14 @@ namespace QuantumBitsComputerShopManagementSystem
                 string employeeId = this.dgvEmployeeDetails.CurrentRow.Cells[0].Value.ToString();
                 string fullName = this.dgvEmployeeDetails.CurrentRow.Cells[1].Value.ToString();
                 string email = this.dgvEmployeeDetails.CurrentRow.Cells[2].Value.ToString();
-                Int64 employeePhone = Convert.ToInt64(this.dgvEmployeeDetails.CurrentRow.Cells[3].Value);
+                string employeePhone = this.dgvEmployeeDetails.CurrentRow.Cells[3].Value.ToString();
                 string gender = this.dgvEmployeeDetails.CurrentRow.Cells[4].Value.ToString();
                 string joinDate = this.dgvEmployeeDetails.CurrentRow.Cells[5].Value.ToString();
                 string address = this.dgvEmployeeDetails.CurrentRow.Cells[6].Value.ToString();
-                string password = this.dgvEmployeeDetails.CurrentRow.Cells[7].Value.ToString();
-                string imgName = this.dgvEmployeeDetails.CurrentRow.Cells[8].Value.ToString();
+                string imgName = this.dgvEmployeeDetails.CurrentRow.Cells[7].Value.ToString();
 
                 this.FUpdateEmployeeInfo = new FormUpdateEmployeeInfo(this, employeeId, fullName, email, employeePhone,
-                    gender, joinDate, address, password, imgName);
+                    gender, joinDate, address, imgName);
                 SwitchForm(this, this.FUpdateEmployeeInfo);
             }
             catch (Exception exception)
@@ -297,16 +316,21 @@ namespace QuantumBitsComputerShopManagementSystem
             DialogResult dialogResult = MessageBox.Show($"Are you sure you want to delete this {this.dgvEmployeeDetails.CurrentRow.Cells[1].Value.ToString()}?", "Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (dialogResult == DialogResult.Yes)
             {
-                int result1 = db.ExecuteDMLQuery($"DELETE FROM EmployeeDetails WHERE EmployeeID = '{this.dgvEmployeeDetails.CurrentRow.Cells[0].Value.ToString()}';");
-                int result2 = db.ExecuteDMLQuery($"DELETE FROM UserInformation WHERE UserID = '{this.dgvEmployeeDetails.CurrentRow.Cells[0].Value.ToString()}';");
-                if (result1 + result2 == 2)
+                try
                 {
-                    MessageBox.Show($"{this.dgvEmployeeDetails.CurrentRow.Cells[1].Value.ToString()} Information deleted successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    string id = this.dgvEmployeeDetails.CurrentRow.Cells[0].Value.ToString();
+                    string name = this.dgvEmployeeDetails.CurrentRow.Cells[1].Value.ToString();
+                    db.RunInTransaction(() =>
+                    {
+                        db.ExecuteDMLQuery("DELETE FROM EmployeeDetails WHERE EmployeeID = @id;", ("@id", id));
+                        db.ExecuteDMLQuery("DELETE FROM UserInformation WHERE UserID = @id AND Role = 'employee';", ("@id", id));
+                    });
+                    MessageBox.Show($"{name} Information deleted successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     PopulateDataGridView();
                 }
-                else
+                catch (Exception exception)
                 {
-                    MessageBox.Show($"Failed to delete {this.dgvEmployeeDetails.CurrentRow.Cells[1].Value.ToString()} Information!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"ERROR: {exception.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }

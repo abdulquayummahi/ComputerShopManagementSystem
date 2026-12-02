@@ -1,79 +1,104 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data.SqlClient;
+using System;
+using System.Configuration;
 using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Data.SqlClient;
 
 namespace QuantumBitsComputerShopManagementSystem
 {
+    /// <summary>
+    /// Runs SQL commands. User input is always sent as parameters, never joined into the SQL text.
+    /// </summary>
     internal class DataAccess
     {
-        private SqlConnection sqlcon;
-        public SqlConnection Sqlcon
+        private SqlConnection transactionConnection;
+        private SqlTransaction transaction;
+
+        private static string ConnectionString
         {
-            get { return this.sqlcon; }
-            set { this.sqlcon = value; }
+            get
+            {
+                ConnectionStringSettings settings = ConfigurationManager.ConnectionStrings["ShopDb"];
+                if (settings == null)
+                {
+                    throw new InvalidOperationException("The \"ShopDb\" connection string is missing from connectionStrings.config.");
+                }
+                return settings.ConnectionString;
+            }
         }
 
-        private SqlCommand sqlcom;
-        public SqlCommand Sqlcom
+        public DataSet ExecuteQuery(string sql, params (string Name, object Value)[] parameters)
         {
-            get { return this.sqlcom; }
-            set { this.sqlcom = value; }
+            return Run(sql, parameters, command =>
+            {
+                using (SqlDataAdapter adapter = new SqlDataAdapter(command))
+                {
+                    DataSet ds = new DataSet();
+                    adapter.Fill(ds);
+                    return ds;
+                }
+            });
         }
 
-        private SqlDataAdapter sda;
-        public SqlDataAdapter Sda
+        public DataTable ExecuteQueryTable(string sql, params (string Name, object Value)[] parameters)
         {
-            get { return this.sda; }
-            set { this.sda = value; }
+            return ExecuteQuery(sql, parameters).Tables[0];
         }
 
-        private DataSet ds;
-        public DataSet Ds
+        public int ExecuteDMLQuery(string sql, params (string Name, object Value)[] parameters)
         {
-            get { return this.ds; }
-            set { this.ds = value; }
+            return Run(sql, parameters, command => command.ExecuteNonQuery());
         }
 
-        //internal DataTable dt;
-
-        public DataAccess()
+        /// <summary>Saves every change made inside <paramref name="work"/>, or none of them if it fails.</summary>
+        public void RunInTransaction(Action work)
         {
-            this.Sqlcon = new SqlConnection(@"Replacae with your Conenction String"); // Write your connection string inside the quotes from the SQL Server
-            Sqlcon.Open();
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            {
+                connection.Open();
+                using (SqlTransaction newTransaction = connection.BeginTransaction())
+                {
+                    this.transactionConnection = connection;
+                    this.transaction = newTransaction;
+                    try
+                    {
+                        work();
+                        newTransaction.Commit(); // If this is not reached, everything is undone.
+                    }
+                    finally
+                    {
+                        this.transaction = null;
+                        this.transactionConnection = null;
+                    }
+                }
+            }
         }
 
-        private void QueryText(string query)
+        private T Run<T>(string sql, (string Name, object Value)[] parameters, Func<SqlCommand, T> execute)
         {
-            this.Sqlcom = new SqlCommand(query, this.Sqlcon);
+            if (this.transaction != null)
+            {
+                using (SqlCommand command = new SqlCommand(sql, this.transactionConnection, this.transaction))
+                {
+                    AddParameters(command, parameters);
+                    return execute(command);
+                }
+            }
+
+            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            using (SqlCommand command = new SqlCommand(sql, connection))
+            {
+                AddParameters(command, parameters);
+                connection.Open();
+                return execute(command);
+            }
         }
 
-        public DataSet ExecuteQuery(string sql)
+        private static void AddParameters(SqlCommand command, (string Name, object Value)[] parameters)
         {
-            this.Sqlcom = new SqlCommand(sql, this.Sqlcon);//this.QueryText(sql);
-            this.Sda = new SqlDataAdapter(this.Sqlcom);
-            this.Ds = new DataSet();
-            this.Sda.Fill(this.Ds);
-            return Ds;
-        }
-
-        public DataTable ExecuteQueryTable(string sql)
-        {
-            this.Sqlcom = new SqlCommand(sql, this.Sqlcon);//this.QueryText(sql);
-            this.Sda = new SqlDataAdapter(this.Sqlcom);
-            this.Ds = new DataSet();
-            this.Sda.Fill(this.Ds);
-            return Ds.Tables[0];
-        }
-
-        public int ExecuteDMLQuery(string sql)
-        {
-            this.Sqlcom = new SqlCommand(sql, this.Sqlcon);//this.QueryText(sql);
-            int u = this.Sqlcom.ExecuteNonQuery();
-            return u;
+            foreach ((string name, object value) in parameters)
+            {
+                command.Parameters.AddWithValue(name, value ?? DBNull.Value);
+            }
         }
     }
 }

@@ -7,7 +7,6 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement.StartPanel;
 
 namespace QuantumBitsComputerShopManagementSystem
 {
@@ -19,11 +18,13 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormLogin()
         {
             InitializeComponent();
+            this.AcceptButton = this.btnLogin;
         }
         // When the form is created, it will also create the FormEmployee
         public FormLogin(FormEmployee fEmployee)
         {
             InitializeComponent();
+            this.AcceptButton = this.btnLogin;
             this.FEmployee = fEmployee;
         }
 
@@ -73,13 +74,15 @@ namespace QuantumBitsComputerShopManagementSystem
                 DataAccess db = new DataAccess();
                 DataSet ds =
                     db.ExecuteQuery(
-                        $"SELECT * FROM UserInformation WHERE UserID = '{this.txtUserId.Text}' AND Password = '{this.txtPassword.Text}';");
+                        "SELECT UserID, FullName, Role, Password, ImageLocation FROM UserInformation WHERE UserID = @id;", ("@id", this.txtUserId.Text.Trim()));
 
-                if (ds.Tables[0].Rows.Count == 0)
+                if (ds.Tables[0].Rows.Count == 0 || !PasswordHasher.Verify(this.txtPassword.Text, ds.Tables[0].Rows[0]["Password"].ToString()))
                 {
                     MessageBox.Show("Invalid Username or Password!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
+
+                FormEmployee.CurrentUserId = ds.Tables[0].Rows[0]["UserID"].ToString();
 
                 if (ds.Tables[0].Rows[0]["Role"].ToString() == "admin")
                 {

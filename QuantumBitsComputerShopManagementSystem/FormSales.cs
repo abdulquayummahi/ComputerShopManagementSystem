@@ -38,6 +38,11 @@ namespace QuantumBitsComputerShopManagementSystem
             this.ImageName = imageName;
         }
 
+        private void btnChangePass_Click(object sender, EventArgs e)
+        {
+            FormEmployee.ShowChangePassword(this);
+        }
+
         private void btnLogout_Click(object sender, EventArgs e)
         {
             FormEmployee.LogOutWarning(this, this.FLogin);
@@ -57,9 +62,7 @@ namespace QuantumBitsComputerShopManagementSystem
 
             try
             {
-                //string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
-                string imagePath = Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName, "ImageEmployee", this.ImageName);
-                this.picbEmployee.Image = Image.FromFile(imagePath);
+                this.picbEmployee.Image = ImageStore.Load("ImageEmployee", this.ImageName);
             }
             catch (Exception)
             {
@@ -71,12 +74,12 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             try
             {
-                this.Ds = db.ExecuteQuery("SELECT * FROM ProductInformation;SELECT TOP 1 InvoiceNo FROM Sales ORDER BY InvoiceNo DESC;");
+                this.Ds = db.ExecuteQuery("SELECT * FROM ProductInformation;SELECT ISNULL(MAX(InvoiceNo), 0) + 1 FROM Sales;");
                 this.dgvProductDetails.AutoGenerateColumns = false;
                 this.dgvProductDetails.DataSource = Ds.Tables[0];
                 this.dgvProductDetails.ClearSelection();
                 this.txtSearchBox.Clear();
-                this.lblInvoiceNo.Text = (Convert.ToInt32(this.Ds.Tables[1].Rows[0][0]) + 1).ToString();
+                this.lblInvoiceNo.Text = this.Ds.Tables[1].Rows[0][0].ToString();
             }
             catch (Exception e)
             {
@@ -89,11 +92,11 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             try
             {
-                this.Ds = db.ExecuteQuery($"SELECT * FROM ProductInformation WHERE ProductName LIKE '%{this.txtSearchBox.Text}%' OR Manufacturer LIKE '%{this.txtSearchBox.Text}%' OR Supplier LIKE '%{this.txtSearchBox.Text}%' OR Category LIKE '%{this.txtSearchBox.Text}%';SELECT TOP 1 InvoiceNo FROM Sales ORDER BY InvoiceNo DESC;");
+                this.Ds = db.ExecuteQuery("SELECT * FROM ProductInformation WHERE ProductName LIKE @q OR Manufacturer LIKE @q OR Supplier LIKE @q OR Category LIKE @q; SELECT ISNULL(MAX(InvoiceNo), 0) + 1 FROM Sales;", ("@q", FormEmployee.LikePattern(this.txtSearchBox.Text)));
                 this.dgvProductDetails.AutoGenerateColumns = false;
                 this.dgvProductDetails.DataSource = Ds.Tables[0];
                 this.dgvProductDetails.ClearSelection();
-                this.lblInvoiceNo.Text = (Convert.ToInt32(this.Ds.Tables[1].Rows[0][0]) + 1).ToString();
+                this.lblInvoiceNo.Text = this.Ds.Tables[1].Rows[0][0].ToString();
             }
             catch (Exception e)
             {
@@ -135,6 +138,7 @@ namespace QuantumBitsComputerShopManagementSystem
             catch (Exception e)
             {
                 MessageBox.Show("Error: " + e.Message, "IsValidToAdd() Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
             }
             return true;
         }
@@ -144,7 +148,7 @@ namespace QuantumBitsComputerShopManagementSystem
             try
             { 
                 ListViewItem item = new ListViewItem(this.dgvProductDetails.CurrentRow.Cells["ProductID"].Value.ToString());
-                item.SubItems.Add(this.dgvProductDetails.CurrentRow.Cells["ProductName"].Value.ToString());
+                item.SubItems.Add(this.dgvProductDetails.CurrentRow.Cells["colProductName"].Value.ToString());
                 item.SubItems.Add(this.dgvProductDetails.CurrentRow.Cells["Manufacturer"].Value.ToString());
                 item.SubItems.Add(this.dgvProductDetails.CurrentRow.Cells["Supplier"].Value.ToString());
                 item.SubItems.Add(this.dgvProductDetails.CurrentRow.Cells["Category"].Value.ToString());
@@ -155,14 +159,9 @@ namespace QuantumBitsComputerShopManagementSystem
                 int retailPrice = Convert.ToInt32(this.dgvProductDetails.CurrentRow.Cells["RetailPrice"].Value);
                 int quantity = Convert.ToInt32(this.nudQuantity.Value);
                 int vat = Convert.ToInt32(this.dgvProductDetails.CurrentRow.Cells["Vat"].Value);
-                if (vat > 0)
-                {
-                    item.SubItems.Add((retailPrice+ ((retailPrice * quantity * vat) / 100)).ToString()); // VAT
-                }
-                else
-                {
-                    item.SubItems.Add((0).ToString()); // VAT
-                }
+                long netPrice = (long)retailPrice * quantity;
+                int totalPrice = checked((int)(netPrice + netPrice * vat / 100)); // Price with VAT
+                item.SubItems.Add(totalPrice.ToString());
 
                 item.SubItems.Add(this.dgvProductDetails.CurrentRow.Cells["BuyingPrice"].Value.ToString());
                 item.SubItems.Add(((Convert.ToInt32(this.dgvProductDetails.CurrentRow.Cells["RetailPrice"].Value) - Convert.ToInt32(this.dgvProductDetails.CurrentRow.Cells["BuyingPrice"].Value)) * Convert.ToInt32(this.nudQuantity.Value)).ToString());
@@ -184,7 +183,6 @@ namespace QuantumBitsComputerShopManagementSystem
             {
                 this.SubTotal = 0;
                 this.Revenue = 0;
-                int rowCount = lvCart.Items.Count;
 
                 foreach (ListViewItem item in lvCart.Items)
                 {
@@ -194,11 +192,13 @@ namespace QuantumBitsComputerShopManagementSystem
 
                 this.lblSubTotal.Text = $"{this.SubTotal}";
                 this.lblRevenue.Text = $"{this.Revenue}";
-                if (string.IsNullOrEmpty(this.txtDiscount.Text))
+                int.TryParse(this.txtDiscount.Text, out int discount);
+                if (discount > this.SubTotal)
                 {
-                    return;
+                    this.txtDiscount.Text = "0"; // Happens when items are removed from the cart
+                    discount = 0;
                 }
-                this.lblTotal.Text = (this.SubTotal - Convert.ToInt32(this.txtDiscount.Text)).ToString();
+                this.lblTotal.Text = (this.SubTotal - discount).ToString();
             }
             catch (Exception e)
             {
@@ -233,6 +233,8 @@ namespace QuantumBitsComputerShopManagementSystem
             try
             {
                 this.lvCart.Items.Clear();
+                this.SubTotal = 0;
+                this.Revenue = 0;
                 this.txtDiscount.Text = "0"; // Ensure it's not empty
                 this.lblSubTotal.Text = "0";
                 this.lblRevenue.Text = "0";
@@ -244,7 +246,7 @@ namespace QuantumBitsComputerShopManagementSystem
             }
             catch (Exception e)
             {
-                MessageBox.Show($"WRROR: {e.Message}", "ClearCart() ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"ERROR: {e.Message}", "ClearCart() ERROR", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -295,7 +297,6 @@ namespace QuantumBitsComputerShopManagementSystem
         private void txtDiscount_KeyPress(object sender, KeyPressEventArgs e)
         {
             FormEmployee.NumericValueOnly(e, this.txtDiscount.Text);
-            CalculateCosts();
         }
 
         private void dgvProductDetails_DoubleClick(object sender, EventArgs e)
@@ -309,7 +310,12 @@ namespace QuantumBitsComputerShopManagementSystem
 
         private void txtDiscount_TextChanged(object sender, EventArgs e)
         {
-            if (Convert.ToInt32(this.lblSubTotal.Text) < Convert.ToInt32(this.txtDiscount.Text))
+            if (this.txtDiscount.Text.Length == 0)
+            {
+                CalculateCosts();
+                return;
+            }
+            if (!int.TryParse(this.txtDiscount.Text, out int discount) || discount < 0 || discount > this.SubTotal)
             {
                 MessageBox.Show("Discount can't be more than Sub Total!", "Invalid Discount", MessageBoxButtons.OK,
                     MessageBoxIcon.Exclamation);
@@ -330,8 +336,6 @@ namespace QuantumBitsComputerShopManagementSystem
             {
                 try
                 {
-                    int result1 = 0;
-                    int result2= 0;
                     string paymentType = "";
                     if (rbtnCard.Checked)
                     {
@@ -346,23 +350,37 @@ namespace QuantumBitsComputerShopManagementSystem
                         paymentType = "MFS";
                     }
 
-                    foreach (ListViewItem item in lvCart.Items)
+                    int discount = Convert.ToInt32(this.txtDiscount.Text);
+                    this.db.RunInTransaction(() =>
                     {
-                        result1 += this.db.ExecuteDMLQuery($"INSERT INTO Sales(InvoiceNo, ProductID, ProductName, Manufacturer, Supplier, Category, RetailPrice, Quantity, Vat, TotalPrice, BuyingPrice, Revenue, Discount, PaymentType, Date, EmployeeName) VALUES({Convert.ToInt32(this.lblInvoiceNo.Text)}, '{item.SubItems[0].Text}' , '{item.SubItems[1].Text}', '{item.SubItems[2].Text}', '{item.SubItems[3].Text}', '{item.SubItems[4].Text}', {item.SubItems[5].Text}, {item.SubItems[6].Text}, {item.SubItems[7].Text}, {item.SubItems[8].Text}, {item.SubItems[9].Text}, {item.SubItems[10].Text}, {Convert.ToDouble(this.txtDiscount.Text) / lvCart.Items.Count}, '{paymentType}', '{DateTime.Now.ToString("yyyy-MM-dd")}', '{this.lblEmpFullName.Text}');");
-                        result2 += this.db.ExecuteDMLQuery($"UPDATE ProductInformation SET Quantity = Quantity - {item.SubItems[6].Text} WHERE ProductID = '{item.SubItems[0].Text}';");
-                    }
+                        // The lock stops two sellers from getting the same invoice number.
+                        int invoiceNo = Convert.ToInt32(this.db.ExecuteQueryTable("SELECT ISNULL(MAX(InvoiceNo), 0) + 1 FROM Sales WITH (TABLOCKX, HOLDLOCK);").Rows[0][0]);
+                        decimal share = Math.Floor(discount * 100m / lvCart.Items.Count) / 100m;
 
-                    if (result1 + result2 == (lvCart.Items.Count) * 2)
-                    {
-                        MessageBox.Show("Sale Confirmed!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        PopulateProductDataGridView();
-                        ClearCart();
-                    }
-                    else
-                    {
-                        MessageBox.Show("Failed to confirm sale", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
+                        for (int i = 0; i < lvCart.Items.Count; i++)
+                        {
+                            ListViewItem item = lvCart.Items[i];
+                            // The last item takes the rounding difference so the shares add up exactly.
+                            decimal itemDiscount = i == lvCart.Items.Count - 1 ? discount - share * i : share;
+                            int quantity = Convert.ToInt32(item.SubItems[6].Text);
 
+                            int updated = this.db.ExecuteDMLQuery("UPDATE ProductInformation SET Quantity = Quantity - @quantity WHERE ProductID = @id AND Quantity >= @quantity;",
+                                ("@quantity", quantity), ("@id", item.SubItems[0].Text));
+                            if (updated != 1)
+                            {
+                                throw new InvalidOperationException($"Not enough stock for {item.SubItems[1].Text}. Nothing was sold.");
+                            }
+
+                            this.db.ExecuteDMLQuery("INSERT INTO Sales(InvoiceNo, ProductID, ProductName, Manufacturer, Supplier, Category, RetailPrice, Quantity, Vat, TotalPrice, BuyingPrice, Revenue, Discount, PaymentType, Date, EmployeeName) VALUES(@invoice, @id, @name, @manufacturer, @supplier, @category, @retail, @quantity, @vat, @total, @buying, @revenue, @discount, @payment, @date, @employee);",
+                                ("@invoice", invoiceNo), ("@id", item.SubItems[0].Text), ("@name", item.SubItems[1].Text), ("@manufacturer", item.SubItems[2].Text), ("@supplier", item.SubItems[3].Text), ("@category", item.SubItems[4].Text),
+                                ("@retail", Convert.ToInt32(item.SubItems[5].Text)), ("@quantity", quantity), ("@vat", Convert.ToInt32(item.SubItems[7].Text)), ("@total", Convert.ToInt32(item.SubItems[8].Text)), ("@buying", Convert.ToInt32(item.SubItems[9].Text)), ("@revenue", Convert.ToInt32(item.SubItems[10].Text)),
+                                ("@discount", itemDiscount), ("@payment", paymentType), ("@date", DateTime.Today), ("@employee", this.EmployeeFullName));
+                        }
+                    });
+
+                    MessageBox.Show("Sale Confirmed!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ClearCart();
+                    PopulateProductDataGridView();
                 }
                 catch (Exception exception)
                 {
@@ -370,6 +388,13 @@ namespace QuantumBitsComputerShopManagementSystem
                     MessageBox.Show("Error: " + exception.Message, "Failed to confirm sale", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
+        }
+
+        // Keeps the cost and profit columns hidden from sellers.
+        private void lvCart_ColumnWidthChanging(object sender, ColumnWidthChangingEventArgs e)
+        {
+            e.NewWidth = this.lvCart.Columns[e.ColumnIndex].Width;
+            e.Cancel = true;
         }
 
         private void btnCancel_Click(object sender, EventArgs e)

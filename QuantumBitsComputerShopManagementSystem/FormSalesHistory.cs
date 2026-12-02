@@ -50,6 +50,11 @@ namespace QuantumBitsComputerShopManagementSystem
             FormEmployee.SwitchForm(this, this.FSupplier);
         }
 
+        private void btnChangePass_Click(object sender, EventArgs e)
+        {
+            FormEmployee.ShowChangePassword(this);
+        }
+
         private void btnLogout_Click(object sender, EventArgs e)
         {
             FormEmployee.LogOutWarning(this, this.FLogin);
@@ -63,19 +68,20 @@ namespace QuantumBitsComputerShopManagementSystem
         // Above code contains Form Switching logic , which is not a good practice.
         // Below code does other operations like loading data from database and displaying it in DataGridView.
 
-        private void LoadSalesDataGridView(string query)
+        private void LoadSales(string where, params (string Name, object Value)[] parameters)
         {
             try
             {
-                this.Ds = db.ExecuteQuery(query);
+                this.Ds = db.ExecuteQuery($"SELECT * FROM Sales {where} ORDER BY InvoiceNo DESC; SELECT ISNULL(SUM(CAST(TotalPrice AS bigint)), 0), ISNULL(SUM(CAST(RetailPrice AS bigint) * Quantity * ISNULL(Vat, 0) / 100), 0), ISNULL(SUM(Discount), 0), ISNULL(SUM(CAST(Revenue AS bigint)), 0) FROM Sales {where};", parameters);
                 this.dgvSalesHistory.AutoGenerateColumns = false;
                 this.dgvSalesHistory.DataSource = this.Ds.Tables[0];
                 this.dgvSalesHistory.ClearSelection();
 
-                this.lblTotalSale.Text = $"${this.Ds.Tables[1].Rows[0][0].ToString()}";
-                this.lblTotalVat.Text = $"${this.Ds.Tables[1].Rows[0][1].ToString()}";
-                this.lblTotalDiscount.Text = $"${this.Ds.Tables[1].Rows[0][2].ToString()}";
-                this.lblTotdalRevenue.Text = $"${this.Ds.Tables[1].Rows[0][3].ToString()}";
+                DataRow totals = this.Ds.Tables[1].Rows[0];
+                this.lblTotalSale.Text = $"${totals[0]}";
+                this.lblTotalVat.Text = $"${totals[1]}";
+                this.lblTotalDiscount.Text = $"${totals[2]}";
+                this.lblTotdalRevenue.Text = $"${totals[3]}";
             }
             catch (Exception e)
             {
@@ -83,14 +89,25 @@ namespace QuantumBitsComputerShopManagementSystem
             }
         }
 
+        private void SearchSales()
+        {
+            LoadSales("WHERE InvoiceNo LIKE @q OR ProductID LIKE @q OR ProductName LIKE @q OR Manufacturer LIKE @q OR Supplier LIKE @q OR Category LIKE @q OR CONVERT(varchar(10), Date, 23) LIKE @q OR EmployeeName LIKE @q",
+                ("@q", FormEmployee.LikePattern(this.txtSearchBox.Text)));
+        }
+
+        private void FilterByDate()
+        {
+            LoadSales("WHERE Date BETWEEN @from AND @to", ("@from", this.dtpFrom.Value.Date), ("@to", this.dtpTo.Value.Date));
+        }
+
         private void FormSalesHistory_Load(object sender, EventArgs e)
         {
-            LoadSalesDataGridView("SELECT * FROM Sales; SELECT SUM(TotalPrice), SUM((RetailPrice*Quantity*Vat)/100), SUM(Discount), SUM(Revenue) FROM Sales;");
+            LoadSales("");
         }
 
         private void txtSearchBox_TextChanged(object sender, EventArgs e)
         {
-            LoadSalesDataGridView($"SELECT * FROM Sales WHERE InvoiceNo LIKE '%{this.txtSearchBox.Text}%' OR ProductID LIKE '%{this.txtSearchBox.Text}%' OR ProductName LIKE '%{this.txtSearchBox.Text}%' OR Manufacturer LIKE '%{this.txtSearchBox.Text}%' OR Supplier LIKE '%{this.txtSearchBox.Text}%' OR Category LIKE '%{this.txtSearchBox.Text}%' OR Date LIKE '%{this.txtSearchBox.Text}%' OR EmployeeName LIKE '%{this.txtSearchBox.Text}%';SELECT SUM(TotalPrice), SUM((RetailPrice*Quantity*Vat)/100), SUM(Discount), SUM(Revenue) FROM Sales WHERE InvoiceNo LIKE '%{this.txtSearchBox.Text}%' OR ProductID LIKE '%{this.txtSearchBox.Text}%' OR ProductName LIKE '%{this.txtSearchBox.Text}%' OR Manufacturer LIKE '%{this.txtSearchBox.Text}%' OR Supplier LIKE '%{this.txtSearchBox.Text}%' OR Category LIKE '%{this.txtSearchBox.Text}%' OR Date LIKE '%{this.txtSearchBox.Text}%' OR EmployeeName LIKE '%{this.txtSearchBox.Text}%';");
+            SearchSales();
         }
 
         private void btnSearch_Click(object sender, EventArgs e)
@@ -100,24 +117,23 @@ namespace QuantumBitsComputerShopManagementSystem
                 MessageBox.Show("Please enter value to search", "Nothing To Search", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
-            LoadSalesDataGridView($"SELECT * FROM Sales WHERE InvoiceNo LIKE '%{this.txtSearchBox.Text}%' OR ProductID LIKE '%{this.txtSearchBox.Text}%' OR ProductName LIKE '%{this.txtSearchBox.Text}%' OR Manufacturer LIKE '%{this.txtSearchBox.Text}%' OR Supplier LIKE '%{this.txtSearchBox.Text}%' OR Category LIKE '%{this.txtSearchBox.Text}%' OR Date LIKE '%{this.txtSearchBox.Text}%';SELECT SUM(TotalPrice), SUM((RetailPrice*Quantity*Vat)/100), SUM(Discount), SUM(Revenue) FROM Sales WHERE InvoiceNo LIKE '%{this.txtSearchBox.Text}%' OR ProductID LIKE '%{this.txtSearchBox.Text}%' OR ProductName LIKE '%{this.txtSearchBox.Text}%' OR Manufacturer LIKE '%{this.txtSearchBox.Text}%' OR Supplier LIKE '%{this.txtSearchBox.Text}%' OR Category LIKE '%{this.txtSearchBox.Text}%' OR Date LIKE '%{this.txtSearchBox.Text}%';");
+            SearchSales();
         }
 
         private void btnShowDetails_Click(object sender, EventArgs e)
         {
-            LoadSalesDataGridView("SELECT * FROM Sales; SELECT SUM(TotalPrice), SUM((RetailPrice*Quantity*Vat)/100), SUM(Discount), SUM(Revenue) FROM Sales;");
             this.txtSearchBox.Clear();
+            LoadSales("");
         }
+
         private void dtpTo_ValueChanged(object sender, EventArgs e)
         {
-            this.dtpTo.MaxDate = DateTime.Now;
-            LoadSalesDataGridView($"SELECT * FROM Sales WHERE Date BETWEEN '{this.dtpFrom.Text}' AND '{this.dtpTo.Text}';SELECT SUM(TotalPrice), SUM((RetailPrice*Quantity*Vat)/100), SUM(Discount), SUM(Revenue) FROM Sales WHERE Date BETWEEN '{this.dtpFrom.Text}' AND '{this.dtpTo.Text}';");
+            FilterByDate();
         }
 
         private void dtpFrom_ValueChanged_2(object sender, EventArgs e)
         {
-            this.dtpFrom.MaxDate = DateTime.Now;
-            LoadSalesDataGridView($"SELECT * FROM Sales WHERE Date BETWEEN '{this.dtpFrom.Text}' AND '{this.dtpTo.Text}';SELECT SUM(TotalPrice), SUM((RetailPrice*Quantity*Vat)/100), SUM(Discount), SUM(Revenue) FROM Sales WHERE Date BETWEEN '{this.dtpFrom.Text}' AND '{this.dtpTo.Text}';");
+            FilterByDate();
         }
     }
 }

@@ -26,7 +26,6 @@ namespace QuantumBitsComputerShopManagementSystem
         private DataAccess db = new DataAccess();
         private int Result { get; set; }
         private string ImageName { get; set; }
-        private DataAccess dataAccess = new DataAccess();
         private DataSet Ds { get; set; }
 
         public FormUpdateProductInfo()
@@ -79,21 +78,19 @@ namespace QuantumBitsComputerShopManagementSystem
 
         private void FormUpdateProductInfo_Load(object sender, EventArgs e)
         {
-            SetAllField();
             try
             {
                 Ds = db.ExecuteQuery("SELECT CompanyName  FROM SupplierInformation;");
                 this.cmbSupplier.DataSource = Ds.Tables[0];
                 this.cmbSupplier.ValueMember = "CompanyName";
                 this.cmbSupplier.SelectedIndex = -1;
+                SetAllField();
 
-                //string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
-                string imagePath = Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName, "ImageProduct", this.ImageName);
-                this.picbProductPhoto.Image = Image.FromFile(imagePath);
+                this.picbProductPhoto.Image = ImageStore.Load("ImageProduct", this.ImageName);
             }
-            catch (Exception)
+            catch (Exception exception)
             {
-                // Handle error silently
+                MessageBox.Show($"ERROR: {exception.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -113,8 +110,13 @@ namespace QuantumBitsComputerShopManagementSystem
                     return;
                 }
 
-                Result = db.ExecuteDMLQuery(
-                    $"UPDATE ProductInformation SET ProductName='{this.txtProductName.Text}', Manufacturer='{this.cmbManufacturer.Text}', Supplier='{this.cmbSupplier.Text}', Category='{this.cmbCategory.Text}', BuyingPrice= {this.txtBuyingPrice.Text}, RetailPrice= {this.txtRetailPrice.Text},Quantity = {this.nudQuantity.Value}, Vat = {this.txtVatPercent.Text} WHERE ProductID = '{this.txtProductId.Text}';");
+                if (!FormProductDetails.TryReadNumbers(this.txtBuyingPrice.Text, this.txtRetailPrice.Text, this.txtVatPercent.Text, out int buyingPrice, out int retailPrice, out int vat))
+                {
+                    return;
+                }
+
+                Result = db.ExecuteDMLQuery("UPDATE ProductInformation SET ProductName = @name, Manufacturer = @manufacturer, Supplier = @supplier, Category = @category, BuyingPrice = @buying, RetailPrice = @retail, Quantity = @quantity, Vat = @vat WHERE ProductID = @id;",
+                    ("@name", this.txtProductName.Text.Trim()), ("@manufacturer", this.cmbManufacturer.Text), ("@supplier", this.cmbSupplier.Text), ("@category", this.cmbCategory.Text), ("@buying", buyingPrice), ("@retail", retailPrice), ("@quantity", (int)this.nudQuantity.Value), ("@vat", vat), ("@id", this.txtProductId.Text));
                 if (Result == 1)
                 {
                     MessageBox.Show("Product Information updated successfully!", "Successfull", MessageBoxButtons.OK,
@@ -130,7 +132,7 @@ namespace QuantumBitsComputerShopManagementSystem
             catch (Exception exception)
             {
                 Console.WriteLine(exception);
-                MessageBox.Show("Pleases insert valid information!", "Information", MessageBoxButtons.OK,
+                MessageBox.Show("Please insert valid information!", "Information", MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
         }
