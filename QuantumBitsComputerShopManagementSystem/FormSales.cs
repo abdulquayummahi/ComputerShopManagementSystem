@@ -27,15 +27,57 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormSales()
         {
             InitializeComponent();
+            Theme.Apply(this);
+            StylePage();
         }
 
         public FormSales(FormLogin loginForm, string employeeFullName, string id, string imageName)
         {
             InitializeComponent();
+            Theme.Apply(this);
+            StylePage();
             this.FLogin = loginForm;
             this.EmployeeFullName = employeeFullName;
             this.EmployeeId = id;
             this.ImageName = imageName;
+        }
+
+        private void StylePage()
+        {
+            Theme.AddPhotoColumn(this.dgvProductDetails, "ImageProduct");
+            Theme.StyleList(this.lvCart);
+            this.lvCart.Dock = DockStyle.None;
+            this.lvCart.SetBounds(16, 0, 756, this.panelCartItems.Height - 12);
+            this.supply.Width = 0;
+            this.manufacture.Width = 0;
+            this.pName.Width = 300;
+            this.categry.Width = 130;
+            this.tPrice.Width = 85;
+            this.panelProductInfo.Padding = new Padding(16, 0, 12, 0);
+            this.panel1.BackColor = Color.White;
+            this.panelPaymentMethod.BackColor = Color.White;
+
+            this.label3.Text = "Cart";
+            this.label3.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            this.label3.Location = new Point(212, 290);
+            foreach (Label label in new[] { this.label4, this.label5, this.label7, this.label9, this.lblSubTotal, this.lblTotal, this.lblDate, this.lblinvoice, this.lblInvoiceNo, this.label2 })
+            {
+                label.Font = new Font("Segoe UI", 11F);
+            }
+            this.label4.Text = "Sub-total ($)";
+            this.label5.Text = "Discount ($)";
+            this.label7.Text = "Total ($)";
+            this.lblTotal.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
+            this.label9.Font = this.label7.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            this.lblDate.Left = this.lblinvoice.Left = 13;
+            this.lblInvoiceNo.Left = 75;
+            this.txtDiscount.SetBounds(108, 44, 92, 29);
+            this.lblTotal.Top = 82;
+            this.lblDate.BackColor = this.lblinvoice.BackColor = this.lblInvoiceNo.BackColor = this.label3.BackColor = Color.Transparent;
+            this.rbtnCash.Text = "Cash";
+            this.btnConfirm.Top = 352;
+            this.btnCancel.Top = 400;
+            this.btnRemoveItem.Left = 830;
         }
 
         private void btnChangePass_Click(object sender, EventArgs e)

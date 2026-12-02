@@ -4,8 +4,13 @@ A Windows desktop app for running a small computer shop. It keeps track of emplo
 
 Built with **C#**, **Windows Forms (.NET Framework 4.8)** and **SQL Server**.
 
+> **First made in February 2025. Updated in December 2026.**
+> See [what changed and why](#project-timeline), or the [before and after pictures](#before-and-after).
+
 ## Contents
 
+- [Project timeline](#project-timeline)
+- [Before and after](#before-and-after)
 - [Who uses it](#who-uses-it)
 - [Screenshots](#screenshots)
 - [Set it up](#set-it-up)
@@ -16,6 +21,69 @@ Built with **C#**, **Windows Forms (.NET Framework 4.8)** and **SQL Server**.
 - [Common problems](#common-problems)
 - [What was improved](#what-was-improved)
 - [Ideas for later](#ideas-for-later)
+
+## Project timeline
+
+```mermaid
+flowchart LR
+    A["Version 1.0<br/>12-16 Feb 2025<br/>First version"] --> B["Version 2.0<br/>2 Dec 2026<br/>Fixes and security"]
+    B --> C["Version 2.1<br/>2 Dec 2026<br/>New design and data"]
+```
+
+| Version | When | Why | How |
+| --- | --- | --- | --- |
+| **1.0** | 12 to 16 February 2025 | To build the first version | C#, Windows Forms and SQL Server |
+| **2.0** | 2 December 2026 | Totals were wrong, the app could crash, and passwords could be read | Rewrote the database code, protected passwords and tested the pages |
+| **2.1** | 2 December 2026 | The design looked plain and the sample data was not realistic | One shared style for all pages, real products and licensed photos |
+
+The full list is in the [update history](CHANGELOG.md).
+
+## Before and after
+
+Both sides show the same sample data. The left side is the original 2025 code, run again in December 2026. Click a picture to see it larger.
+
+| Problem in 2025 | Now |
+| --- | --- |
+| The same cart came to **$633** because VAT was calculated wrongly | It correctly comes to **$1,342** |
+| Everyone's password was shown in the employee table | Passwords are protected and hidden |
+| Opening a product lost its supplier | The supplier is kept |
+| Sales totals ignored discounts | Discounts are subtracted |
+| The Supplier page had no Supplier button | The button is there |
+
+### Login
+
+![Login: 2025 on the left, 2026 on the right](docs/comparison/01-login.png)
+
+### Employees
+
+![Employees: 2025 on the left, 2026 on the right](docs/comparison/02-employees.png)
+
+### Products
+
+![Products: 2025 on the left, 2026 on the right](docs/comparison/04-products.png)
+
+### Sales
+
+![Sales: 2025 on the left, 2026 on the right](docs/comparison/09-sales.png)
+
+### Sales history
+
+![Sales history: 2025 on the left, 2026 on the right](docs/comparison/08-sales-history.png)
+
+### Suppliers
+
+![Suppliers: 2025 on the left, 2026 on the right](docs/comparison/06-suppliers.png)
+
+<details>
+<summary><b>Show the update windows</b></summary>
+
+![Update employee: 2025 on the left, 2026 on the right](docs/comparison/03-update-employee.png)
+
+![Update product: 2025 on the left, 2026 on the right](docs/comparison/05-update-product.png)
+
+![Update supplier: 2025 on the left, 2026 on the right](docs/comparison/07-update-supplier.png)
+
+</details>
 
 ## Who uses it
 
@@ -28,7 +96,9 @@ Both can change their own password.
 
 ## Screenshots
 
-All people, phone numbers and emails shown here are made up.
+These show the newest version (2.1).
+
+The products are real models with demonstration prices. See [product sources and photo credits](docs/PRODUCTS.md). All people, suppliers and contact details are made up.
 
 ### 1. Login
 
@@ -123,7 +193,7 @@ Pick products, set a discount, choose a payment method and confirm. MFS means mo
 | --- | --- | --- |
 | Admin | `admin` | `Admin@123` |
 | Employee | `E-01` | `Employee@123` |
-| Employee | `E-02` | `Employee@123` |
+| Employee | `E-02` to `E-06` | `Employee@123` |
 
 These are for trying the app only. Change them before real use.
 
@@ -151,10 +221,14 @@ flowchart LR
 | `DataAccess.cs` | Talks to the database |
 | `PasswordHasher.cs` | Protects passwords |
 | `ImageStore.cs` | Saves and loads photos |
+| `Theme.cs` | Gives every page the same look |
 | `DatabaseFile/` | Scripts that create the database |
 | `ImageEmployee/`, `ImageProduct/` | Sample pictures |
 | `connectionStrings.example.config` | Example database settings |
-| `docs/screenshots/` | Pictures used in this README |
+| `docs/screenshots/` | Pictures of the newest version |
+| `docs/comparison/` | Before and after pictures |
+| `docs/PRODUCTS.md` | Product sources and photo credits |
+| `CHANGELOG.md` | What changed, when and why |
 
 New photos are saved next to the built app, not in the source folders.
 
@@ -199,6 +273,9 @@ New photos are saved next to the built app, not in the source folders.
 - A sale checks the stock again before it is saved.
 - Press Enter to log in.
 - The cart has column headings.
+- New design with clearer tables, colors and buttons.
+- Product and employee tables show small photos.
+- Sales history shows the date, payment method and seller.
 - Sample data makes setup easier.
 
 ## Ideas for later

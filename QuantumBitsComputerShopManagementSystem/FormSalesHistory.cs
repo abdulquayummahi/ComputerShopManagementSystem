@@ -22,10 +22,14 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormSalesHistory()
         {
             InitializeComponent();
+            Theme.Apply(this);
+            StylePage();
         }
         public FormSalesHistory(FormLogin fLogin, FormEmployee fEmployee, FormProductDetails fProductDetails, FormSupplier fSupplier)
         {
             InitializeComponent();
+            Theme.Apply(this);
+            StylePage();
             this.FLogin = fLogin;
             this.FEmployee = fEmployee;
             this.FProductDetails = fProductDetails;
@@ -48,6 +52,55 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             this.FSupplier = new FormSupplier(this.FLogin, this.FEmployee, this.FProductDetails, this);
             FormEmployee.SwitchForm(this, this.FSupplier);
+        }
+
+        private void StylePage()
+        {
+            Panel[] cards = { this.panel1, this.panel2, this.panel3, this.panel4 };
+            Color[] colors = { Color.FromArgb(37, 99, 235), Color.FromArgb(124, 58, 237), Color.FromArgb(217, 119, 6), Color.FromArgb(5, 150, 105) };
+            for (int i = 0; i < cards.Length; i++)
+            {
+                cards[i].SetBounds(216 + i * 244, 12, 232, 92);
+                cards[i].BackColor = colors[i];
+                foreach (Control label in cards[i].Controls)
+                {
+                    bool amount = label.Top > 30;
+                    label.BackColor = Color.Transparent;
+                    label.ForeColor = Color.White;
+                    label.Font = new Font("Segoe UI", amount ? 18F : 10.5F, amount ? FontStyle.Bold : FontStyle.Regular);
+                    label.Location = new Point(12, amount ? 40 : 12);
+                }
+            }
+
+            this.txtSearchBox.Left = 16;
+            this.txtSearchBox.Width = 226;
+            this.btnSearch.Left = 242;
+            this.btnShowDetails.Left = 334;
+            this.dtpTo.Left = 788;
+            this.dgvSalesHistory.Height = 600;
+            this.label3.Visible = this.label10.Visible = false;
+            foreach (Label caption in new[] { this.label2, this.label4 })
+            {
+                caption.Font = new Font("Segoe UI", 10F);
+                caption.BackColor = Color.Transparent;
+                caption.Top = 31;
+            }
+            this.label4.Left = 510;
+            this.label2.Left = 764;
+            this.colProductName.HeaderText = "Product Name";
+            this.TotalPrice.HeaderText = "Total Price";
+            this.Manufacturer.Visible = false;
+            this.PaymentType.Visible = true;
+            this.PaymentType.HeaderText = "Payment";
+            this.PaymentType.FillWeight = 55F;
+            this.TotalPrice.FillWeight = 60F;
+            this.Category.FillWeight = 110F;
+            this.Discount.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            this.Discount.FillWeight = 60F;
+            this.dgvSalesHistory.Columns.Add(new DataGridViewTextBoxColumn { Name = "SaleDate", HeaderText = "Date", DataPropertyName = "Date", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, FillWeight = 75F });
+            this.dgvSalesHistory.Columns["SaleDate"].DefaultCellStyle.Format = "yyyy-MM-dd";
+            this.dgvSalesHistory.Columns["SaleDate"].DisplayIndex = 1;
+            this.dgvSalesHistory.Columns.Add(new DataGridViewTextBoxColumn { Name = "Seller", HeaderText = "Sold By", DataPropertyName = "EmployeeName", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, FillWeight = 95F });
         }
 
         private void btnChangePass_Click(object sender, EventArgs e)
@@ -78,10 +131,10 @@ namespace QuantumBitsComputerShopManagementSystem
                 this.dgvSalesHistory.ClearSelection();
 
                 DataRow totals = this.Ds.Tables[1].Rows[0];
-                this.lblTotalSale.Text = $"${totals[0]}";
-                this.lblTotalVat.Text = $"${totals[1]}";
-                this.lblTotalDiscount.Text = $"${totals[2]}";
-                this.lblTotdalRevenue.Text = $"${totals[3]}";
+                this.lblTotalSale.Text = $"${totals[0]:N2}";
+                this.lblTotalVat.Text = $"${totals[1]:N2}";
+                this.lblTotalDiscount.Text = $"${totals[2]:N2}";
+                this.lblTotdalRevenue.Text = $"${totals[3]:N2}";
             }
             catch (Exception e)
             {
@@ -103,6 +156,12 @@ namespace QuantumBitsComputerShopManagementSystem
         private void FormSalesHistory_Load(object sender, EventArgs e)
         {
             LoadSales("");
+            // Start the "From" box at the first sale.
+            if (this.Ds != null && this.Ds.Tables[0].Rows.Count > 0)
+            {
+                this.dtpFrom.Value = (DateTime)this.Ds.Tables[0].Compute("MIN(Date)", "");
+                LoadSales("");
+            }
         }
 
         private void txtSearchBox_TextChanged(object sender, EventArgs e)

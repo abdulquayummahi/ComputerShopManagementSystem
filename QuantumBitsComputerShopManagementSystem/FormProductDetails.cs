@@ -26,10 +26,14 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormProductDetails()
         {
             InitializeComponent();
+            Theme.Apply(this);
+            Theme.AddPhotoColumn(this.dgvProductDetails, "ImageProduct");
         }
         public FormProductDetails(FormLogin fLogin, FormEmployee fEmployee, FormSalesHistory fSalesHistory, FormSupplier fSupplier)
         {
             InitializeComponent();
+            Theme.Apply(this);
+            Theme.AddPhotoColumn(this.dgvProductDetails, "ImageProduct");
             this.FLogin = fLogin;
             this.FEmployee = fEmployee;
             this.FSalesHistory = fSalesHistory;

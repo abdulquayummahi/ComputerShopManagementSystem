@@ -24,11 +24,15 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormSupplier()
         {
             InitializeComponent();
+            Theme.Apply(this);
+            this.panelComponnet.SetBounds(216, 12, 972, 220);
         }
 
         public FormSupplier(FormLogin fLogin, FormEmployee fEmployee, FormProductDetails fProductDetails, FormSalesHistory fSalesHistory)
         {
             InitializeComponent();
+            Theme.Apply(this);
+            this.panelComponnet.SetBounds(216, 12, 972, 220);
             this.FLogin = fLogin;
             this.FEmployee = fEmployee;
             this.FProductDetails = fProductDetails;

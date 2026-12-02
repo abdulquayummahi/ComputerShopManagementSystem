@@ -51,6 +51,7 @@
     <Compile Include="FormChangePassword.cs" />
     <Compile Include="ImageStore.cs" />
     <Compile Include="PasswordHasher.cs" />
+    <Compile Include="Theme.cs" />
     <Compile Include="FormEmployee.cs">
       <SubType>Form</SubType>
     </Compile>

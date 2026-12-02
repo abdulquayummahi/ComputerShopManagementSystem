@@ -31,11 +31,13 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormUpdateProductInfo()
         {
             InitializeComponent();
+            Theme.Apply(this);
         }
 
         public FormUpdateProductInfo(FormProductDetails formUpdateProductInfo, string pId, string pName, string manufacturer, string supplier, string category, int buyingPrice, int rPrice, int quantity, int vat, string imgName)
         {
             InitializeComponent();
+            Theme.Apply(this);
             this.FProductDetails = formUpdateProductInfo;
             this.PId = pId;
             this.PName = pName;

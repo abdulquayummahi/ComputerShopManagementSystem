@@ -27,11 +27,13 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormUpdateEmployeeInfo()
         {
             InitializeComponent();
+            Theme.Apply(this);
         }
 
         public FormUpdateEmployeeInfo(FormEmployee formEmployee, String employeeId, string fullName, string email, string employeePhone, string gender, string joinDate, string address, string imgName)
         {
             InitializeComponent();
+            Theme.Apply(this);
             this.FEmployee = formEmployee;
             this.EmployeeId = employeeId;
             this.FullName = fullName;

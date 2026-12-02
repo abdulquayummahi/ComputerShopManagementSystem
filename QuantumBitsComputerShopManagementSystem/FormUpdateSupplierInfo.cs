@@ -24,11 +24,13 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormUpdateSupplierInfo()
         {
             InitializeComponent();
+            Theme.Apply(this);
         }
 
         public FormUpdateSupplierInfo(FormSupplier fSupplier, string supplierId, string companyName, string email, string phone, string address)
         {
             InitializeComponent();
+            Theme.Apply(this);
             this.FSupplier = fSupplier;
             this.SupplierId = supplierId;
             this.SupplierName = companyName;

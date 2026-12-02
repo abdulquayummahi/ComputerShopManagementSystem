@@ -18,7 +18,7 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             this.userId = userId;
             this.Text = "Change Password";
-            this.Font = new Font("Microsoft Sans Serif", 12F);
+            this.Font = new Font("Segoe UI", 11F);
             this.BackColor = Color.White;
             this.ClientSize = new Size(380, 310);
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -36,7 +36,7 @@ namespace QuantumBitsComputerShopManagementSystem
                 Location = new Point(30, 245),
                 Size = new Size(320, 42),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Color.FromArgb(12, 20, 66),
+                BackColor = Color.FromArgb(37, 99, 235),
                 ForeColor = Color.White,
                 Cursor = Cursors.Hand
             };

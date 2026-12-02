@@ -18,14 +18,49 @@ namespace QuantumBitsComputerShopManagementSystem
         public FormLogin()
         {
             InitializeComponent();
+            Theme.Apply(this);
+            StylePage();
             this.AcceptButton = this.btnLogin;
         }
         // When the form is created, it will also create the FormEmployee
         public FormLogin(FormEmployee fEmployee)
         {
             InitializeComponent();
+            Theme.Apply(this);
+            StylePage();
             this.AcceptButton = this.btnLogin;
             this.FEmployee = fEmployee;
+        }
+
+        private void StylePage()
+        {
+            this.BackColor = Color.FromArgb(15, 23, 42);
+            this.label4.BackColor = Color.Transparent;
+            this.label4.ForeColor = Color.White;
+            this.label4.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
+            this.label4.AutoSize = false;
+            this.label4.TextAlign = ContentAlignment.MiddleCenter;
+            this.label4.SetBounds(0, 70, this.ClientSize.Width, 60);
+            this.Controls.Add(new Label
+            {
+                Text = "Products, suppliers, employees and sales in one place",
+                Font = new Font("Segoe UI", 13F),
+                ForeColor = Color.FromArgb(148, 163, 184),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Bounds = new Rectangle(0, 132, this.ClientSize.Width, 30)
+            });
+            this.label3.Text = "Welcome back";
+            this.label3.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            this.label3.AutoSize = false;
+            this.label3.TextAlign = ContentAlignment.MiddleCenter;
+            this.label3.SetBounds(0, 26, this.panelLoginInfo.Width, 45);
+            foreach (Label caption in new[] { this.label1, this.label2 })
+            {
+                caption.Font = new Font("Segoe UI", 10F);
+                caption.ForeColor = Color.FromArgb(100, 116, 139);
+                caption.Left = this.txtUserId.Left - 3;
+                caption.Top += 4;
+            }
         }
 
         // Check if all fields are filled
