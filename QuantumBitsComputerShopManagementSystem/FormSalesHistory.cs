@@ -72,7 +72,7 @@ namespace QuantumBitsComputerShopManagementSystem
         {
             try
             {
-                this.Ds = db.ExecuteQuery($"SELECT * FROM Sales {where} ORDER BY InvoiceNo DESC; SELECT ISNULL(SUM(CAST(TotalPrice AS bigint)), 0), ISNULL(SUM(CAST(RetailPrice AS bigint) * Quantity * ISNULL(Vat, 0) / 100), 0), ISNULL(SUM(Discount), 0), ISNULL(SUM(CAST(Revenue AS bigint)), 0) FROM Sales {where};", parameters);
+                this.Ds = db.ExecuteQuery($"SELECT * FROM Sales {where} ORDER BY InvoiceNo DESC; SELECT ISNULL(SUM(TotalPrice - ISNULL(Discount, 0)), 0), ISNULL(SUM(CAST(RetailPrice AS bigint) * Quantity * ISNULL(Vat, 0) / 100), 0), ISNULL(SUM(Discount), 0), ISNULL(SUM(Revenue - ISNULL(Discount, 0)), 0) FROM Sales {where};", parameters);
                 this.dgvSalesHistory.AutoGenerateColumns = false;
                 this.dgvSalesHistory.DataSource = this.Ds.Tables[0];
                 this.dgvSalesHistory.ClearSelection();

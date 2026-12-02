@@ -140,7 +140,8 @@ flowchart LR
 
 - Price with VAT = `price × quantity + VAT`
 - Total = `prices with VAT − discount`
-- Revenue in this app means `(retail price − buying price) × quantity`, before any discount
+- Revenue in this app means `(retail price − buying price) × quantity`
+- On the Sales History page, **Total Sale** and **Total Revenue** have discounts subtracted. Each table row shows its amounts before the discount.
 
 ## Project files
 
@@ -186,6 +187,7 @@ New photos are saved next to the built app, not in the source folders.
 **Fixed errors**
 - VAT totals were wrong, and items with 0% VAT were counted as free.
 - The first sale failed when there were no earlier invoices.
+- Sales history totals ignored discounts.
 - An empty or very large discount crashed the app.
 - The Supplier button on the Product page opened the wrong page.
 - Updating a product could erase its supplier.
